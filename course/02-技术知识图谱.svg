@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title>大模型推理 Infra · 技术知识图谱</title>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#f5f8fb" stroke="none" />
+<rect x="0" y="0" width="1920" height="120" rx="0" fill="#102c40" stroke="none" />
+<rect x="53" y="29" width="6" height="62" rx="3" fill="#59d9be" stroke="none" />
+<text x="81" y="51" font-size="19" fill="#92dcd6" font-weight="600" text-anchor="start" letter-spacing="2">大模型推理 INFRA     /     02</text>
+<text x="79" y="94" font-size="36" fill="#ffffff" font-weight="700" text-anchor="start" >技术知识图谱</text>
+<text x="1866" y="55" font-size="26" fill="#ffffff" font-weight="600" text-anchor="end" >8 个领域   /   28 个专题</text>
+<text x="1866" y="91" font-size="19" fill="#c5dbe6" font-weight="400" text-anchor="end" >专题旁的数字对应课程章号，下方列出代表性技术</text>
+<path d="M960 543 C805 543 873 265 779 265" stroke="#006f86" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.64"/>
+<path d="M531 265 C505 265 514 175 483 175" stroke="#006f86" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="175" r="4" fill="#006f86"/><g data-topic="0"><rect x="37" y="146" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="171" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >加速器架构与存储层次</text>
+<text x="462" y="170" font-size="16.5" fill="#006f86" font-weight="600" text-anchor="end" >09 · 10 · 17</text>
+<text x="46" y="195" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >SM · Warp · Tensor Core · HBM · NUMA</text>
+</g><path d="M531 265 C505 265 514 235 483 235" stroke="#006f86" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="235" r="4" fill="#006f86"/><g data-topic="1"><rect x="37" y="206" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="231" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >主机、网络与拓扑</text>
+<text x="462" y="230" font-size="16.5" fill="#006f86" font-weight="600" text-anchor="end" >09 · 21 · 22</text>
+<text x="46" y="255" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >PCIe · RDMA · 多网卡 · Ring / Tree</text>
+</g><path d="M531 265 C505 265 514 295 483 295" stroke="#006f86" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="295" r="4" fill="#006f86"/><g data-topic="2"><rect x="37" y="266" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="291" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >GEMM 与内核调优</text>
+<text x="462" y="290" font-size="16.5" fill="#006f86" font-weight="600" text-anchor="end" >10 · 11 · 34</text>
+<text x="46" y="315" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >矩阵形状 · Tile · 流水线 · Roofline</text>
+</g><path d="M531 265 C505 265 514 355 483 355" stroke="#006f86" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="355" r="4" fill="#006f86"/><g data-topic="3"><rect x="37" y="326" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="351" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >编译、图捕获与运行时</text>
+<text x="462" y="350" font-size="16.5" fill="#006f86" font-weight="600" text-anchor="end" >17 · 18</text>
+<text x="46" y="375" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >JIT · torch.compile · CUDA Graph · 融合</text>
+</g><rect x="531" y="237" width="248" height="56" rx="13" fill="#006f86" stroke="none" />
+<text x="655" y="273" font-size="22" fill="#ffffff" font-weight="650" text-anchor="middle" >硬件、互联与算子</text>
+<path d="M960 565 C805 565 873 545 779 545" stroke="#2659ad" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.64"/>
+<path d="M531 545 C505 545 514 425 483 425" stroke="#2659ad" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="425" r="4" fill="#2659ad"/><g data-topic="4"><rect x="37" y="396" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="421" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >模型结构与前向算子</text>
+<text x="462" y="420" font-size="16.5" fill="#2659ad" font-weight="600" text-anchor="end" >05 · 06</text>
+<text x="46" y="445" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >Embedding · RoPE · RMSNorm · SwiGLU</text>
+</g><path d="M531 545 C505 545 514 485 483 485" stroke="#2659ad" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="485" r="4" fill="#2659ad"/><g data-topic="5"><rect x="37" y="456" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="481" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >注意力与算子执行</text>
+<text x="462" y="480" font-size="16.5" fill="#2659ad" font-weight="600" text-anchor="end" >06 · 12 · 25</text>
+<text x="46" y="505" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >FlashAttention · FlashMLA · 稀疏算子</text>
+</g><path d="M531 545 C505 545 514 545 483 545" stroke="#2659ad" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="545" r="4" fill="#2659ad"/><g data-topic="6"><rect x="37" y="516" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="541" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >量化方法与精度验证</text>
+<text x="462" y="540" font-size="16.5" fill="#2659ad" font-weight="600" text-anchor="end" >19 · 35</text>
+<text x="46" y="565" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >FP8 · INT4 · GPTQ · AWQ · 误差分析</text>
+</g><path d="M531 545 C505 545 514 605 483 605" stroke="#2659ad" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="605" r="4" fill="#2659ad"/><g data-topic="7"><rect x="37" y="576" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="601" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >模型交付与多租户</text>
+<text x="462" y="600" font-size="16.5" fill="#2659ad" font-weight="600" text-anchor="end" >02 · 29 · 32</text>
+<text x="46" y="625" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >权重分片 · R-Fork · LoRA · 版本切换</text>
+</g><path d="M531 545 C505 545 514 665 483 665" stroke="#2659ad" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="665" r="4" fill="#2659ad"/><g data-topic="8"><rect x="37" y="636" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="661" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >内存预算与分层卸载</text>
+<text x="462" y="660" font-size="16.5" fill="#2659ad" font-weight="600" text-anchor="end" >10 · 14 · 26</text>
+<text x="46" y="685" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >工作区 · Engram · 专家分页 · 预取</text>
+</g><rect x="531" y="517" width="248" height="56" rx="13" fill="#2659ad" stroke="none" />
+<text x="655" y="553" font-size="22" fill="#ffffff" font-weight="650" text-anchor="middle" >模型执行与交付</text>
+<path d="M960 587 C805 587 873 795 779 795" stroke="#804196" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.64"/>
+<path d="M531 795 C505 795 514 735 483 735" stroke="#804196" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="735" r="4" fill="#804196"/><g data-topic="14"><rect x="37" y="706" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="731" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >KV Cache · 状态管理</text>
+<text x="462" y="730" font-size="16.5" fill="#804196" font-weight="600" text-anchor="end" >07 · 14 · 15</text>
+<text x="46" y="755" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >GQA / MLA · 分页 · RadixAttention · HiCache</text>
+</g><path d="M531 795 C505 795 514 795 483 795" stroke="#804196" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="795" r="4" fill="#804196"/><g data-topic="15"><rect x="37" y="766" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="791" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >混合模型与长上下文</text>
+<text x="462" y="790" font-size="16.5" fill="#804196" font-weight="600" text-anchor="end" >25 · 26</text>
+<text x="46" y="815" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >滑窗 · Mamba · 递推快照 · 动态分池</text>
+</g><path d="M531 795 C505 795 514 855 483 855" stroke="#804196" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="855" r="4" fill="#804196"/><g data-topic="16"><rect x="37" y="826" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="851" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >多轮会话与 Agent 流量</text>
+<text x="462" y="850" font-size="16.5" fill="#804196" font-weight="600" text-anchor="end" >15 · 28 · 30</text>
+<text x="46" y="875" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >会话亲和 · 增量复用 · 工具循环</text>
+</g><rect x="531" y="767" width="248" height="56" rx="13" fill="#804196" stroke="none" />
+<text x="655" y="803" font-size="22" fill="#ffffff" font-weight="650" text-anchor="middle" >缓存与长上下文</text>
+<path d="M960 609 C805 609 873 955 779 955" stroke="#9a3d5d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.64"/>
+<path d="M531 955 C505 955 514 925 483 925" stroke="#9a3d5d" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="925" r="4" fill="#9a3d5d"/><g data-topic="26"><rect x="37" y="896" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="921" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >性能分析与线上验证</text>
+<text x="462" y="920" font-size="16.5" fill="#9a3d5d" font-weight="600" text-anchor="end" >04 · 33 · 35 · 36</text>
+<text x="46" y="945" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >TTFT · ITL · 达标吞吐 · A/B · 长稳测试</text>
+</g><path d="M531 955 C505 955 514 985 483 985" stroke="#9a3d5d" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="483" cy="985" r="4" fill="#9a3d5d"/><g data-topic="27"><rect x="37" y="956" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="46" y="981" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >Profiling 与成本分析</text>
+<text x="462" y="980" font-size="16.5" fill="#9a3d5d" font-weight="600" text-anchor="end" >10 · 34 · 35 · 36</text>
+<text x="46" y="1005" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >时间线 · 关键路径 · 轨迹回放 · 单位成本</text>
+</g><rect x="531" y="927" width="248" height="56" rx="13" fill="#9a3d5d" stroke="none" />
+<text x="655" y="963" font-size="22" fill="#ffffff" font-weight="650" text-anchor="middle" >性能与成本</text>
+<path d="M960 543 C1115 543 1047 295 1141 295" stroke="#08796b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.64"/>
+<path d="M1389 295 C1415 295 1406 175 1437 175" stroke="#08796b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="175" r="4" fill="#08796b"/><g data-topic="9"><rect x="1441" y="146" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="171" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >SGLang 引擎内部</text>
+<text x="1866" y="170" font-size="16.5" fill="#08796b" font-weight="600" text-anchor="end" >01 · 03 · 13</text>
+<text x="1450" y="195" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >Tokenizer · Scheduler · ModelRunner</text>
+</g><path d="M1389 295 C1415 295 1406 235 1437 235" stroke="#08796b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="235" r="4" fill="#08796b"/><g data-topic="10"><rect x="1441" y="206" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="231" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >调度与连续批处理</text>
+<text x="1866" y="230" font-size="16.5" fill="#08796b" font-weight="600" text-anchor="end" >16 · 17 · 35</text>
+<text x="1450" y="255" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >连续批处理 · Token 预算 · LPM · 回退</text>
+</g><path d="M1389 295 C1415 295 1406 295 1437 295" stroke="#08796b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="295" r="4" fill="#08796b"/><g data-topic="11"><rect x="1441" y="266" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="291" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >Prefill · 预填充</text>
+<text x="1866" y="290" font-size="16.5" fill="#08796b" font-weight="600" text-anchor="end" >03 · 07 · 16</text>
+<text x="1450" y="315" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >前缀匹配 · 分块计算 · KV 写入 · 首字</text>
+</g><path d="M1389 295 C1415 295 1406 355 1437 355" stroke="#08796b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="355" r="4" fill="#08796b"/><g data-topic="12"><rect x="1441" y="326" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="351" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >Decode · 逐步生成</text>
+<text x="1866" y="350" font-size="16.5" fill="#08796b" font-weight="600" text-anchor="end" >07 · 08 · 25</text>
+<text x="1450" y="375" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >KV 读取 · Split-KV · HiSparse · 采样</text>
+</g><path d="M1389 295 C1415 295 1406 415 1437 415" stroke="#08796b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="415" r="4" fill="#08796b"/><g data-topic="13"><rect x="1441" y="386" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="411" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >投机解码 · 多 token</text>
+<text x="1866" y="410" font-size="16.5" fill="#08796b" font-weight="600" text-anchor="end" >20</text>
+<text x="1450" y="435" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >EAGLE · MTP · DFlash · 验证与提交</text>
+</g><rect x="1141" y="267" width="248" height="56" rx="13" fill="#08796b" stroke="none" />
+<text x="1265" y="303" font-size="22" fill="#ffffff" font-weight="650" text-anchor="middle" >推理引擎与调度</text>
+<path d="M960 565 C1115 565 1047 545 1141 545" stroke="#6551ab" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.64"/>
+<path d="M1389 545 C1415 545 1406 485 1437 485" stroke="#6551ab" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="485" r="4" fill="#6551ab"/><g data-topic="17"><rect x="1441" y="456" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="481" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >分布式并行与通信</text>
+<text x="1866" y="480" font-size="16.5" fill="#6551ab" font-weight="600" text-anchor="end" >21 · 22</text>
+<text x="1450" y="505" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >TP / PP / DP / CP · AllReduce · All-to-All</text>
+</g><path d="M1389 545 C1415 545 1406 545 1437 545" stroke="#6551ab" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="545" r="4" fill="#6551ab"/><g data-topic="18"><rect x="1441" y="516" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="541" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >MoE · 专家并行</text>
+<text x="1866" y="540" font-size="16.5" fill="#6551ab" font-weight="600" text-anchor="end" >11 · 23</text>
+<text x="1450" y="565" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >Top-k · Dispatch · Grouped GEMM · EPLB</text>
+</g><path d="M1389 545 C1415 545 1406 605 1437 605" stroke="#6551ab" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="605" r="4" fill="#6551ab"/><g data-topic="19"><rect x="1441" y="576" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="601" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >PD 分离与状态传输</text>
+<text x="1866" y="600" font-size="16.5" fill="#6551ab" font-weight="600" text-anchor="end" >24 · 31</text>
+<text x="1450" y="625" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >配对 · 页映射 · Mooncake · KV 移交</text>
+</g><rect x="1141" y="517" width="248" height="56" rx="13" fill="#6551ab" stroke="none" />
+<text x="1265" y="553" font-size="22" fill="#ffffff" font-weight="650" text-anchor="middle" >分布式推理</text>
+<path d="M960 587 C1115 587 1047 735 1141 735" stroke="#a34d1f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.64"/>
+<path d="M1389 735 C1415 735 1406 675 1437 675" stroke="#a34d1f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="675" r="4" fill="#a34d1f"/><g data-topic="20"><rect x="1441" y="646" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="671" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >多模态推理与 EPD</text>
+<text x="1866" y="670" font-size="16.5" fill="#a34d1f" font-weight="600" text-anchor="end" >27</text>
+<text x="1450" y="695" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >视觉编码 · 特征缓存 · 编码器分离</text>
+</g><path d="M1389 735 C1415 735 1406 735 1437 735" stroke="#a34d1f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="735" r="4" fill="#a34d1f"/><g data-topic="21"><rect x="1441" y="706" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="731" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >结构化输出与工具调用</text>
+<text x="1866" y="730" font-size="16.5" fill="#a34d1f" font-weight="600" text-anchor="end" >08 · 28</text>
+<text x="1450" y="755" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >JSON Schema · XGrammar · 工具解析</text>
+</g><path d="M1389 735 C1415 735 1406 795 1437 795" stroke="#a34d1f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="795" r="4" fill="#a34d1f"/><g data-topic="22"><rect x="1441" y="766" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="791" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >检索、向量与重排服务</text>
+<text x="1866" y="790" font-size="16.5" fill="#a34d1f" font-weight="600" text-anchor="end" >28</text>
+<text x="1450" y="815" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >Embedding · IVF / HNSW · 重排 · 拼接</text>
+</g><rect x="1141" y="707" width="248" height="56" rx="13" fill="#a34d1f" stroke="none" />
+<text x="1265" y="743" font-size="22" fill="#ffffff" font-weight="650" text-anchor="middle" >多模态与生成服务</text>
+<path d="M960 609 C1115 609 1047 925 1141 925" stroke="#116397" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.64"/>
+<path d="M1389 925 C1415 925 1406 865 1437 865" stroke="#116397" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="865" r="4" fill="#116397"/><g data-topic="23"><rect x="1441" y="836" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="861" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >请求入口与路由</text>
+<text x="1866" y="860" font-size="16.5" fill="#116397" font-weight="600" text-anchor="end" >01 · 03 · 30</text>
+<text x="1450" y="885" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >分词 · 缓存亲和 · 负载均衡 · 流式返回</text>
+</g><path d="M1389 925 C1415 925 1406 925 1437 925" stroke="#116397" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="925" r="4" fill="#116397"/><g data-topic="24"><rect x="1441" y="896" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="921" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >资源编排与弹性伸缩</text>
+<text x="1866" y="920" font-size="16.5" fill="#116397" font-weight="600" text-anchor="end" >24 · 31 · 36</text>
+<text x="1450" y="945" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >拓扑放置 · 队列水位 · 容量规划</text>
+</g><path d="M1389 925 C1415 925 1406 985 1437 985" stroke="#116397" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>
+<circle cx="1437" cy="985" r="4" fill="#116397"/><g data-topic="25"><rect x="1441" y="956" width="439" height="58" rx="8" fill="#f5f8fb" stroke="none" class="hit"/>
+<text x="1450" y="981" font-size="21.5" fill="#102c40" font-weight="650" text-anchor="start" >可靠性与服务治理</text>
+<text x="1866" y="980" font-size="16.5" fill="#116397" font-weight="600" text-anchor="end" >29 · 30 · 32</text>
+<text x="1450" y="1005" font-size="17.5" fill="#50677a" font-weight="450" text-anchor="start" >灰度发布 · 过载保护 · 请求追踪 · SLO</text>
+</g><rect x="1141" y="897" width="248" height="56" rx="13" fill="#116397" stroke="none" />
+<text x="1265" y="933" font-size="22" fill="#ffffff" font-weight="650" text-anchor="middle" >集群与服务治理</text>
+<rect x="839" y="509" width="242" height="134" rx="24" fill="#102c40" stroke="none" />
+<text x="960" y="567" font-size="32" fill="#ffffff" font-weight="650" text-anchor="middle" >大模型推理</text>
+<text x="960" y="607" font-size="22" fill="#8ee5d1" font-weight="600" text-anchor="middle" >I N F R A</text>
+<path d="M52 1020H1868" stroke="#d4e1ea" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="52" y="1057" font-size="19" fill="#102c40" font-weight="650" text-anchor="start" >跨章示例</text>
+<text x="160" y="1057" font-size="19" fill="#804196" font-weight="650" text-anchor="start" >KV Cache</text>
+<text x="286" y="1057" font-size="19" fill="#50677a" font-weight="500" text-anchor="start" >07 容量估算　→　14 分页寻址　→　15 前缀复用　→　24 跨机移交　→　25 稀疏读取</text>
+<text x="1868" y="1057" font-size="18" fill="#50677a" font-weight="500" text-anchor="end" >引擎案例　SGLang  /  vLLM</text>
+</svg>
