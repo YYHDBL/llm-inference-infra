@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">CUDA 一维向量加 · 线程如何找到自己的数据？</title>
+<desc id="desc">3 个线程块各有 4 个线程，块起点依次为 0、4、8。全局索引从 0 到 11，只有前 10 个线程访问数组，最后两个越界线程提前返回。</desc>
+<defs>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="#f1c6c5" stroke-width="2"/></pattern>
+</defs>
+<rect width="1200" height="675" fill="#fff"/>
+<text x="36" y="43" fill="#0d6091" font-size="18" font-weight="600" text-anchor="start">CUDA　/　一维向量加</text>
+<text x="36" y="92" fill="#142b44" font-size="35" font-weight="700" text-anchor="start">线程如何找到自己的数据？</text>
+<text x="1162" y="52" fill="#142b44" font-size="21" font-weight="600" text-anchor="end">3 个线程块 × 每块 4 个线程</text>
+<text x="1162" y="88" fill="#445b72" font-size="19" font-weight="500" text-anchor="end">数组长度 N = 10　·　A[i] = i + 1，B[i] = 2</text>
+<path d="M36 115H1164" stroke="#becddb" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="37" y="176" fill="#9d4c03" font-size="21" font-weight="600" text-anchor="start">线程块</text>
+<text x="37" y="199" fill="#9d4c03" font-size="17" font-weight="500" text-anchor="start" font-family="Menlo,Consolas,monospace">blockIdx.x</text>
+<text x="37" y="245" fill="#0d6091" font-size="21" font-weight="600" text-anchor="start">块内编号</text>
+<text x="37" y="268" fill="#0d6091" font-size="17" font-weight="500" text-anchor="start" font-family="Menlo,Consolas,monospace">threadIdx.x</text>
+<text x="37" y="324" fill="#006946" font-size="21" font-weight="600" text-anchor="start">全局下标</text>
+<text x="37" y="347" fill="#006946" font-size="17" font-weight="500" text-anchor="start" font-family="Menlo,Consolas,monospace">i</text>
+<text x="37" y="399" fill="#142b44" font-size="21" font-weight="600" text-anchor="start">输出值</text>
+<text x="37" y="422" fill="#142b44" font-size="17" font-weight="500" text-anchor="start" font-family="Menlo,Consolas,monospace">C[i]</text>
+<rect x="172" y="141" width="322" height="307" rx="13" fill="#f2f6fa" stroke="#becddb"/>
+<text x="193" y="185" fill="#9d4c03" font-size="23" font-weight="600" text-anchor="start">Block 0</text>
+<text x="471" y="185" fill="#9d4c03" font-size="20" font-weight="600" text-anchor="end">起点 0</text>
+<rect x="188" y="213" width="62" height="51" rx="7" fill="#e0f2fe" stroke="#a7cddd"/>
+<text x="219" y="247" fill="#0d6091" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">0</text>
+<path d="M219 271v24m-5 -6l5 6l5 -6" stroke="#7a97ae" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="219" y="332" fill="#006946" font-size="24" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">0</text>
+<path d="M219 344v21m-5 -6l5 6l5 -6" stroke="#006946" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="188" y="374" width="62" height="51" rx="7" fill="#e0f4eb" stroke="#006946"/>
+<text x="219" y="407" fill="#006946" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">3</text>
+<rect x="264" y="213" width="62" height="51" rx="7" fill="#e0f2fe" stroke="#a7cddd"/>
+<text x="295" y="247" fill="#0d6091" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">1</text>
+<path d="M295 271v24m-5 -6l5 6l5 -6" stroke="#7a97ae" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="295" y="332" fill="#006946" font-size="24" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">1</text>
+<path d="M295 344v21m-5 -6l5 6l5 -6" stroke="#006946" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="264" y="374" width="62" height="51" rx="7" fill="#e0f4eb" stroke="#006946"/>
+<text x="295" y="407" fill="#006946" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">4</text>
+<rect x="340" y="213" width="62" height="51" rx="7" fill="#e0f2fe" stroke="#a7cddd"/>
+<text x="371" y="247" fill="#0d6091" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">2</text>
+<path d="M371 271v24m-5 -6l5 6l5 -6" stroke="#7a97ae" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="371" y="332" fill="#006946" font-size="24" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">2</text>
+<path d="M371 344v21m-5 -6l5 6l5 -6" stroke="#006946" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="340" y="374" width="62" height="51" rx="7" fill="#e0f4eb" stroke="#006946"/>
+<text x="371" y="407" fill="#006946" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">5</text>
+<rect x="416" y="213" width="62" height="51" rx="7" fill="#e0f2fe" stroke="#a7cddd"/>
+<text x="447" y="247" fill="#0d6091" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">3</text>
+<path d="M447 271v24m-5 -6l5 6l5 -6" stroke="#7a97ae" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="447" y="332" fill="#006946" font-size="24" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">3</text>
+<path d="M447 344v21m-5 -6l5 6l5 -6" stroke="#006946" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="416" y="374" width="62" height="51" rx="7" fill="#e0f4eb" stroke="#006946"/>
+<text x="447" y="407" fill="#006946" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">6</text>
+<rect x="506" y="141" width="322" height="307" rx="13" fill="#f2f6fa" stroke="#becddb"/>
+<text x="527" y="185" fill="#9d4c03" font-size="23" font-weight="600" text-anchor="start">Block 1</text>
+<text x="805" y="185" fill="#9d4c03" font-size="20" font-weight="600" text-anchor="end">起点 4</text>
+<rect x="522" y="213" width="62" height="51" rx="7" fill="#e0f2fe" stroke="#a7cddd"/>
+<text x="553" y="247" fill="#0d6091" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">0</text>
+<path d="M553 271v24m-5 -6l5 6l5 -6" stroke="#7a97ae" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="553" y="332" fill="#006946" font-size="24" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">4</text>
+<path d="M553 344v21m-5 -6l5 6l5 -6" stroke="#006946" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="522" y="374" width="62" height="51" rx="7" fill="#e0f4eb" stroke="#006946"/>
+<text x="553" y="407" fill="#006946" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">7</text>
+<rect x="598" y="213" width="62" height="51" rx="7" fill="#e0f2fe" stroke="#a7cddd"/>
+<text x="629" y="247" fill="#0d6091" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">1</text>
+<path d="M629 271v24m-5 -6l5 6l5 -6" stroke="#7a97ae" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="629" y="332" fill="#006946" font-size="24" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">5</text>
+<path d="M629 344v21m-5 -6l5 6l5 -6" stroke="#006946" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="598" y="374" width="62" height="51" rx="7" fill="#e0f4eb" stroke="#006946"/>
+<text x="629" y="407" fill="#006946" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">8</text>
+<rect x="674" y="213" width="62" height="51" rx="7" fill="#0d6091" stroke="#0d6091"/>
+<text x="705" y="247" fill="white" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">2</text>
+<path d="M705 271v24m-5 -6l5 6l5 -6" stroke="#0d6091" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="705" y="332" fill="#006946" font-size="24" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">6</text>
+<path d="M705 344v21m-5 -6l5 6l5 -6" stroke="#006946" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="674" y="374" width="62" height="51" rx="7" fill="#006946" stroke="#006946"/>
+<text x="705" y="407" fill="white" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">9</text>
+<rect x="750" y="213" width="62" height="51" rx="7" fill="#e0f2fe" stroke="#a7cddd"/>
+<text x="781" y="247" fill="#0d6091" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">3</text>
+<path d="M781 271v24m-5 -6l5 6l5 -6" stroke="#7a97ae" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="781" y="332" fill="#006946" font-size="24" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">7</text>
+<path d="M781 344v21m-5 -6l5 6l5 -6" stroke="#006946" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="750" y="374" width="62" height="51" rx="7" fill="#e0f4eb" stroke="#006946"/>
+<text x="781" y="407" fill="#006946" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">10</text>
+<rect x="840" y="141" width="322" height="307" rx="13" fill="#f2f6fa" stroke="#becddb"/>
+<text x="861" y="185" fill="#9d4c03" font-size="23" font-weight="600" text-anchor="start">Block 2</text>
+<text x="1139" y="185" fill="#9d4c03" font-size="20" font-weight="600" text-anchor="end">起点 8</text>
+<rect x="856" y="213" width="62" height="51" rx="7" fill="#e0f2fe" stroke="#a7cddd"/>
+<text x="887" y="247" fill="#0d6091" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">0</text>
+<path d="M887 271v24m-5 -6l5 6l5 -6" stroke="#7a97ae" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="887" y="332" fill="#006946" font-size="24" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">8</text>
+<path d="M887 344v21m-5 -6l5 6l5 -6" stroke="#006946" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="856" y="374" width="62" height="51" rx="7" fill="#e0f4eb" stroke="#006946"/>
+<text x="887" y="407" fill="#006946" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">11</text>
+<rect x="932" y="213" width="62" height="51" rx="7" fill="#e0f2fe" stroke="#a7cddd"/>
+<text x="963" y="247" fill="#0d6091" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">1</text>
+<path d="M963 271v24m-5 -6l5 6l5 -6" stroke="#7a97ae" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="963" y="332" fill="#006946" font-size="24" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">9</text>
+<path d="M963 344v21m-5 -6l5 6l5 -6" stroke="#006946" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="932" y="374" width="62" height="51" rx="7" fill="#e0f4eb" stroke="#006946"/>
+<text x="963" y="407" fill="#006946" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">12</text>
+<rect x="1008" y="213" width="62" height="51" rx="7" fill="#e0f2fe" stroke="#a7cddd"/>
+<text x="1039" y="247" fill="#0d6091" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">2</text>
+<path d="M1039 271v24m-5 -6l5 6l5 -6" stroke="#7a97ae" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1039" y="332" fill="#a82a2a" font-size="24" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">10</text>
+<path d="M1039 344v21m-5 -6l5 6l5 -6" stroke="#a82a2a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1008" y="374" width="62" height="51" rx="7" fill="url(#hatch)" stroke="#a82a2a"/>
+<text x="1039" y="407" fill="#a82a2a" font-size="19" font-weight="600" text-anchor="middle">跳过</text>
+<rect x="1084" y="213" width="62" height="51" rx="7" fill="#e0f2fe" stroke="#a7cddd"/>
+<text x="1115" y="247" fill="#0d6091" font-size="23" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">3</text>
+<path d="M1115 271v24m-5 -6l5 6l5 -6" stroke="#7a97ae" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1115" y="332" fill="#a82a2a" font-size="24" font-weight="600" text-anchor="middle" font-family="Menlo,Consolas,monospace">11</text>
+<path d="M1115 344v21m-5 -6l5 6l5 -6" stroke="#a82a2a" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1084" y="374" width="62" height="51" rx="7" fill="url(#hatch)" stroke="#a82a2a"/>
+<text x="1115" y="407" fill="#a82a2a" font-size="19" font-weight="600" text-anchor="middle">跳过</text>
+<rect x="36" y="471" width="1128" height="136" rx="14" fill="#f2f6fa" stroke="none"/>
+<text x="59" y="512" fill="#142b44" font-size="20" font-weight="600" text-anchor="start" font-family="Menlo,Consolas,monospace">i = blockIdx.x × blockDim.x + threadIdx.x</text>
+<text x="59" y="549" fill="#a82a2a" font-size="20" font-weight="500" text-anchor="start" font-family="Menlo,Consolas,monospace">if (i &gt;= N) return</text>
+<text x="59" y="585" fill="#006946" font-size="20" font-weight="500" text-anchor="start" font-family="Menlo,Consolas,monospace">C[i] = A[i] + B[i]</text>
+<path d="M614 490V588" stroke="#becddb" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="510" fill="#445b72" font-size="19" font-weight="500" text-anchor="start">以第 1 号块中的第 2 号线程为例</text>
+<text x="640" y="548" fill="#0d6091" font-size="23" font-weight="650" text-anchor="start" font-family="Menlo,Consolas,monospace">i = 1 × 4 + 2 = 6</text>
+<text x="640" y="585" fill="#006946" font-size="22" font-weight="600" text-anchor="start" font-family="Menlo,Consolas,monospace">C[6] = A[6] + B[6] = 7 + 2 = 9</text>
+<text x="37" y="648" fill="#a82a2a" font-size="18" font-weight="500" text-anchor="start">下标 10、11 超出范围，两个线程提前返回，不读写数组。</text>
+<text x="1164" y="648" fill="#445b72" font-size="17" font-weight="500" text-anchor="end">图中仅展示逻辑映射，实际执行顺序由设备调度。</text>
+</svg>

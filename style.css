@@ -1,0 +1,11 @@
+body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#153047}
+h1,h2,h3{letter-spacing:.01em}
+h2{font-size:1.45rem;margin-top:2rem}
+h3 {font-size:1.12rem;line-height:1.6;color:#194963}
+a{color:#006b67;text-underline-offset:4px}
+.demo{display:block;width:100%;aspect-ratio:16/10;min-height:550px;border:0;border-radius:13px}
+@media(max-width:700px){.demo{min-height:780px}}
+.chapter-note{border-left:4px solid #047367;background:#f1f7f7;padding:1rem 1.3rem;margin:1rem 0;border-radius:6px}
+.chapter-note p:last-child{margin-bottom:0}
+.sidebar-item-text{line-height:1.6}
+@media print{iframe{display:none}}

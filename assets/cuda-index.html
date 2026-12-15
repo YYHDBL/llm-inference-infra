@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CUDA 一维向量加 · 线程如何找到数据</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1728;--panel:#12233a;--edge:#2c435e;--ink:#eef6ff;--dim:#aebfd6;--blue:#8bd9ff;--gold:#ffc67e;--mint:#75e6c1;--rose:#ffaca4;font-size:clamp(11px,1.33333vw,23px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:75rem;margin:auto;padding:1.25rem 2rem}
+header,.controls,.choices,nav,.detail,.step,.group,.stats{display:flex;align-items:center}
+header,.controls,.stats,.group{justify-content:space-between}
+h1{font-size:1.75rem;margin:0;line-height:1.4;letter-spacing:.015em}
+header small{color:var(--blue);font-size:.85rem;letter-spacing:.08em}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid var(--edge);border-radius:.55rem;cursor:pointer;white-space:nowrap;padding:.41rem .8rem}
+button:not(:disabled):hover,select:hover{background:#223c56;color:white}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select{margin-left:.5rem;font-size:1.1rem;background:var(--panel)}
+nav{margin:1.08rem 0;gap:.45rem}
+.step{flex:1;justify-content:center;gap:.55rem;border:0;border-bottom:3px solid var(--edge);border-radius:0;color:var(--dim);font-size:1.08rem;padding:.48rem .1rem}
+.step[aria-current=step]{color:var(--mint);border-color:var(--mint);background:linear-gradient(transparent,#123132)}
+.step b{font:500 .87rem ui-monospace,monospace}
+.map{display:grid;grid-template-columns:7rem repeat(var(--count),minmax(0,1fr));gap:.63rem}
+.labels,.block{display:grid;grid-template-rows:2.5rem 3.35rem 3.85rem 3.7rem}
+.labels{align-items:center;color:var(--dim);font-size:.95rem}
+.labels small{display:block;font-size:.82rem}
+code,.mono,.index,.value,.thread,.offset,.calc{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+.local,.thread{color:var(--blue)}
+.gold,.group{color:var(--gold)}
+.mint,.index{color:var(--mint)}
+.block{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:.41rem;padding:0 .45rem .3rem;background:var(--panel);border-radius:.85rem;border:1px solid var(--edge)}
+.group{grid-column:1/-1;font-weight:600;padding:0 .4rem;font-size:1.04rem}
+.offset{font-weight:450;font-size:.95rem;transition:opacity .4s,transform .4s}
+.thread,.index,.value{align-self:center;text-align:center;font-size:1.24rem;position:relative;font-weight:600;padding:0}
+.thread{height:2.6rem;background:#153550;border-color:#2b5371;border-radius:.52rem}
+.thread[aria-pressed=true]{background:var(--blue);color:var(--bg);box-shadow:0 0 0 2px var(--blue)}
+.index{padding-top:1.08rem;transition:opacity .35s,transform .42s}
+.index::before{content:"";height:1.1rem;position:absolute;left:50%;top:-.35rem;border-left:1.5px solid #517a91}
+.focus.index::before{border-left-color:var(--blue)}
+.index::after{content:"";width:.38rem;height:.38rem;border-radius:100%;position:absolute;left:calc(50% - .19rem);top:.5rem;background:currentColor}
+.value{line-height:2.42rem;border-radius:.45rem;border:1px dashed #49617e;color:var(--dim)}
+.done{background:#12413e;border:1px solid #3b7d70;color:var(--mint)}
+.focus.value{outline:2px solid currentColor;outline-offset:1px}
+.skip,.skip.index{color:var(--rose)}
+.value.skip{font:500 .96rem/2.42rem system-ui,sans-serif;background:repeating-linear-gradient(-45deg,#46273455 0 5px,transparent 5px 10px);border-color:#ac606b}
+@keyframes drop{from{transform:translateY(-1.1rem);opacity:.1}to{transform:none;opacity:1}}
+@keyframes slide{from{top:-.5rem;opacity:0}to{top:.52rem;opacity:1}}
+.done span{display:block;animation:drop .5s ease-out both}
+.flow .index::after{animation:slide .75s ease-out both}
+[data-stage="0"] .offset,[data-stage="0"] .index,[data-stage="1"] .index{opacity:0;transform:translateY(-.8rem);visibility:hidden}
+.stats{color:var(--dim);font-size:.91rem;min-height:2.3rem;padding:.4rem 0}
+.detail{background:var(--panel);border:1px solid var(--edge);border-radius:.85rem;padding:.83rem 1rem;gap:1.25rem;min-height:9.15rem}
+.pseudo{flex:0 0 46%;border-right:1px solid var(--edge);padding-right:1rem}
+.pseudo code{display:block;white-space:pre;padding:.11rem .54rem;font-size:1.02rem;line-height:1.6;color:var(--dim);border-left:3px solid transparent}
+.pseudo .active{background:#1b3a4b;border-color:var(--mint);color:white}
+.note{flex:auto}
+.calc{font-size:1.3rem;font-weight:600;line-height:1.5;margin:.32rem 0}
+#message{font-size:1.01rem;line-height:1.5;color:#d6e4f5}
+#selected{font-size:.9rem;color:var(--dim)}
+.controls{margin:1.05rem 0 0;gap:.7rem}
+.choices{gap:.45rem}
+#play{background:var(--mint);color:var(--bg);border-color:var(--mint);min-width:6.2rem;font-weight:650}
+#play:hover{background:white;color:var(--bg)}
+footer{color:var(--dim);font-size:.85rem;text-align:right}
+a{color:var(--blue)}
+@media(max-width:720px){
+:root{font-size:13px}
+main{padding:1rem .6rem}
+h1{font-size:1.25rem}header small{font-size:.72rem}header label,select{font-size:.9rem}select{padding:.3rem;margin:0}
+nav{gap:.15rem}.step{font-size:.91rem;flex-direction:column;gap:.1rem}
+.map{grid-template-columns:3rem repeat(var(--count),minmax(0,1fr));gap:.26rem}
+.labels small{display:none}.labels{font-size:.83rem}.block{padding:0 .16rem .1rem;column-gap:.21rem}
+.group{font-size:.8rem;flex-direction:column;padding:0}.offset{font-size:.78rem}
+.thread,.index,.value{font-size:1rem}.value.skip{font-size:.75rem;line-height:1.3rem}
+.stats{flex-wrap:wrap;font-size:.84rem;gap:.15rem}
+.detail{flex-direction:column;align-items:stretch;gap:.55rem;padding:.75rem}
+.pseudo{border:0;padding:0}.pseudo code{font-size:clamp(10px,3.4vw,14px)}
+.calc{font-size:1.18rem}.note{min-height:7rem}
+.controls{flex-wrap:wrap;justify-content:center}.choices{gap:.36rem}.choices button{padding:.52rem}
+footer{text-align:center}
+}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><small>CUDA　/　一维向量加</small><h1>线程如何找到自己的数据？</h1></div>
+  <label>数组长度 N <select id="length" aria-label="数组长度 N"></select></label>
+</header>
+<nav aria-label="演示步骤"></nav>
+<div id="map" class="map" aria-label="逻辑线程与数组下标映射"></div>
+<div class="stats"><span id="summary"></span><span>点选蓝色线程查看映射　·　A[i] = i + 1，B[i] = 2</span></div>
+<section class="detail">
+  <div class="pseudo" aria-label="CUDA 向量加伪代码">
+    <code>local = <span class="local">threadIdx.x</span></code>
+    <code>base  = <span class="gold">blockIdx.x × blockDim.x</span></code>
+    <code>i     = <span class="gold">base</span> + <span class="local">local</span></code>
+    <code>if (i &gt;= N) return</code>
+    <code><span class="mint">C[i]</span>  = A[i] + B[i]</code>
+  </div>
+  <div class="note" aria-live="polite"><div id="selected"></div><div class="calc" id="calc"></div><div id="message"></div></div>
+</section>
+<div class="controls">
+  <div class="choices">
+    <button id="play">▶ 播放</button><button id="prev">上一步</button>
+    <button id="next">下一步</button><button id="restart">重播</button>
+  </div>
+  <footer>分步展示逻辑映射，不代表 GPU 实际执行顺序。<br><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html" target="_blank" rel="noopener">NVIDIA CUDA 编程指南 ↗</a></footer>
+</div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const steps = ['块内编号','块起点','全局下标','越界保护','写入结果'];
+const dim = 4;
+let n = 10, selected = 6, phase = 0, timer;
+const labels = '<div class="labels"><span>线程块<small>blockIdx.x</small></span><span class="local">块内号<small>threadIdx.x</small></span><span class="mint">下标 i<small>全局编号</small></span><span>C[i]<small>输出值</small></span></div>';
+function build(){
+  const count = Math.ceil(n / dim);
+  $('map').style.setProperty('--count',count);
+  $('map').innerHTML = labels;
+  for(let b=0;b<count;b++){
+    const section = document.createElement('div');
+    section.className = 'block';
+    section.innerHTML = '<div class="group"><span>Block '+b+'</span><span class="offset">起点 '+b*dim+'</span></div>';
+    for(let j=0;j<dim;j++){
+      const i = b*dim+j;
+      const button = document.createElement('button');
+      button.className = 'thread';
+      button.textContent = j;
+      button.setAttribute('aria-label','线程块 '+b+'，块内线程 '+j);
+      button.onclick = () => { selected=i; update(); };
+      section.append(button);
+    }
+    for(const name of ['index','value']){
+      for(let j=0;j<dim;j++){
+        const node = document.createElement('div');
+        node.className = name;
+        if(name==='index') node.textContent = b*dim+j;
+        section.append(node);
+      }
+    }
+    $('map').append(section);
+  }
+}
+function update(){
+  const map = $('map');
+  map.dataset.stage = phase;
+  map.classList.toggle('flow',phase===2);
+  document.querySelectorAll('.thread').forEach((button,i)=>button.setAttribute('aria-pressed',selected===i));
+  document.querySelectorAll('.index').forEach((el,i)=>{
+    el.classList.toggle('focus',i===selected);
+    el.classList.toggle('skip',phase>=3&&i>=n);
+  });
+  document.querySelectorAll('.value').forEach((el,i)=>{
+    const skip = phase>=3 && i>=n, done = phase===4 && i<n;
+    el.classList.toggle('done',done);
+    el.classList.toggle('skip',skip);
+    el.classList.toggle('focus',i===selected);
+    const value = skip?'跳过':done?String(i+1+2):'·';
+    if(el.textContent!==value) el.innerHTML = '<span>'+value+'</span>';
+  });
+  document.querySelectorAll('.step').forEach((button,i)=>button.setAttribute('aria-current',i===phase?'step':'false'));
+  const skip = selected>=n;
+  document.querySelectorAll('.pseudo code').forEach((line,i)=>line.classList.toggle('active',i===(skip&&phase===4?3:phase)));
+  const b = Math.floor(selected/dim), j = selected%dim, count = Math.ceil(n/dim), gap = count*dim-n;
+  $('summary').textContent = count+' 块 × '+dim+' 线程 = '+count*dim+' 线程　·　'+n+' 个元素'+(phase>=3?'　·　'+gap+' 个跳过':'');
+  $('selected').textContent = '所选线程　Block '+b+'　/　Thread '+j;
+  const calc = [
+    'threadIdx.x = '+j,
+    'base = '+b+' × '+dim+' = '+b*dim,
+    'i = '+b*dim+' + '+j+' = '+selected,
+    skip?selected+' ≥ '+n+'　返回':selected+' < '+n+'　通过',
+    skip?'i = '+selected+'　已返回':'C['+selected+'] = '+(selected+1)+' + 2 = '+(selected+3)
+  ];
+  const messages = [
+    '每块有 4 个线程，各自从 0 开始编号。不同块里的同号线程，怎样避免写到同一处？',
+    '块号乘以每块线程数，得到这块负责的第一个下标。第 '+b+' 号块从 '+b*dim+' 开始。',
+    '把块起点加到块内编号上。每个线程都有了唯一的全局下标，还要检查它是否落在数组内。',
+    skip?'合法下标为 0 到 '+(n-1)+'。这个线程提前返回，不访问任何数组。':'下标在 0 到 '+(n-1)+' 之间，可以安全地读写这三个等长数组。',
+    skip?'越界线程不会读取 A、B，也没有对应的 C 元素。试着把数组长度改成 12。':'每个有效线程读取 A、B 的同一位置，把和写入 C。'+(gap?'斜线区域表示线程跳过，那里没有数组元素。':'所有线程都有对应的元素。')
+  ];
+  $('calc').textContent = calc[phase];
+  $('calc').className = 'calc '+(skip&&phase>=3?'skip':phase===0?'local':phase===1?'gold':'mint');
+  $('message').textContent = messages[phase];
+  $('prev').disabled = phase===0;
+  $('next').disabled = phase===steps.length-1;
+  $('play').textContent = timer?'Ⅱ 暂停':phase===steps.length-1?'↺ 再看':'▶ 播放';
+}
+function pause(){
+  clearInterval(timer);
+  timer=undefined;
+}
+function seek(i){
+  pause();
+  phase=i;
+  update();
+}
+function play(){
+  pause();
+  if(phase===steps.length-1) phase=0;
+  timer=setInterval(()=>{
+    phase++;
+    if(phase===steps.length-1) pause();
+    update();
+  },3200);
+  update();
+}
+steps.forEach((text,i)=>{
+  const button = document.createElement('button');
+  button.className='step';
+  button.innerHTML='<b>0'+(i+1)+'</b>'+text;
+  button.onclick=()=>seek(i);
+  document.querySelector('nav').append(button);
+});
+for(let i=5;i<=12;i++) $('length').add(new Option(i,i,false,i===n));
+$('length').onchange=()=>{
+  n=Number($('length').value);
+  selected=Math.min(selected,Math.ceil(n/dim)*dim-1);
+  pause();
+  build();
+  update();
+};
+$('play').onclick=()=>timer?seek(phase):play();
+$('prev').onclick=()=>seek(phase-1);
+$('next').onclick=()=>seek(phase+1);
+$('restart').onclick=()=>{ phase=0; play(); };
+document.addEventListener('visibilitychange',()=>{if(document.hidden) seek(phase)});
+build();
+update();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden) play();
+</script>
+</body>
+</html>

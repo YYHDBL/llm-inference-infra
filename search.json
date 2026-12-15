@@ -1,0 +1,2438 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "大模型推理 Infra：从一次请求到万卡集群",
+    "section": "",
+    "text": "课程导读\n一条请求从发出到第一个字出现，时间去了哪里？当系统扩展到万张卡，哪项优化还值得做？\n本版是教学设计与选题版。 每章列出先修关系、教学问题、讲解方式和验收要求。未审定的问题不代表已经写成的教材或完成的实测。\n浏览知识依赖图与约稿单　·　打开课程双图　·　放映导论课件　·　下载教学大纲 PDF",
+    "crumbs": [
+      "课程导读"
+    ]
+  },
+  {
+    "objectID": "index.html#从一个线程开始",
+    "href": "index.html#从一个线程开始",
+    "title": "大模型推理 Infra：从一次请求到万卡集群",
+    "section": "从一个线程开始",
+    "text": "从一个线程开始\n在 CUDA 演示 中选中第三个块的末尾线程，将数组长度从 10 改为 12。看哪一步改变了它能否写入，以及哪些量保持不变。分步动画解释逻辑映射，不推断硬件排程。参见 NVIDIA 的向量加示例 (NVIDIA, 不详-a)。",
+    "crumbs": [
+      "课程导读"
+    ]
+  },
+  {
+    "objectID": "index.html#如何学习",
+    "href": "index.html#如何学习",
+    "title": "大模型推理 Infra：从一次请求到万卡集群",
+    "section": "如何学习",
+    "text": "如何学习\n\n按顺序学　从一次请求开始，先认识性能现象，再逐层进入算子、缓存、调度和分布式执行。\n带问题查　在依赖图中搜索“首字”或“到达偏差”，展开相关单元，先看需要什么证据。\n备课与约稿　同一章的节按建议讲授顺序排列。每节三道问题形成一个连贯讲解，可按问题独立派发；选题库不要求在 96 课时里逐题讲完。",
+    "crumbs": [
+      "课程导读"
+    ]
+  },
+  {
+    "objectID": "index.html#工程师与-agent",
+    "href": "index.html#工程师与-agent",
+    "title": "大模型推理 Infra：从一次请求到万卡集群",
+    "section": "工程师与 Agent",
+    "text": "工程师与 Agent\n现代 Agent 能跨多次工具调用推进工程工作，依据检查结果调整方案 (OpenAI, 不详)。课程允许它生成假设、运行计算、分析源码、设计并实施获准实验、寻找反证，甚至独立完成常规复核。人提供业务背景、确定什么算成功，设定损失上限与授权范围，处理超出既有约定的决定。\n例如交互式服务和夜间离线任务面对同一批性能数据，可以选不同的方案。有了尾延迟底线、质量要求和预算，Agent 可以在可行范围内自动选优。如果两个目标无法同时满足，负责人需要决定牺牲哪一项，或拒绝上线。",
+    "crumbs": [
+      "课程导读"
+    ]
+  },
+  {
+    "objectID": "index.html#扩展阅读",
+    "href": "index.html#扩展阅读",
+    "title": "大模型推理 Infra：从一次请求到万卡集群",
+    "section": "扩展阅读",
+    "text": "扩展阅读\n第 14 章的分页案例从逻辑位置与物理页的映射入手 (Kwon 等 2023年)。第 21 章先区分集合通信的语义与实际执行时间 (NVIDIA, 不详-b)，第 35 章再讨论怎样分辨链路瓶颈和参与者迟到。\n\n\n\n课程学习路线\n\n\n\n\n\n\nKwon, Woosuk 等. 2023年. 《Efficient Memory Management for Large Language Model Serving with PagedAttention》. Proceedings of the 29th Symposium on Operating Systems Principles. https://doi.org/10.1145/3600006.3613165.\n\n\nNVIDIA. 不详-a. CUDA Programming Guide: Writing CUDA Kernels. https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html.\n\n\nNVIDIA. 不详-b. NCCL User Guide: Collective Operations. https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html.\n\n\nOpenAI. 不详. GPT-6.3 Astra Model. https://developers.openai.com/api/docs/models/gpt-6.3-astra.",
+    "crumbs": [
+      "课程导读"
+    ]
+  },
+  {
+    "objectID": "ch01.html",
+    "href": "ch01.html",
+    "title": "1  Infra 技术分层",
+    "section": "",
+    "text": "1.1 从用户等待看系统\n一条消息经过哪些软件和硬件层？",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Infra 技术分层</span>"
+    ]
+  },
+  {
+    "objectID": "ch01.html#从用户等待看系统",
+    "href": "ch01.html#从用户等待看系统",
+    "title": "1  Infra 技术分层",
+    "section": "",
+    "text": "同一句话，为什么首字慢和后续卡顿是两类问题？\n动画 · 01.01.1　用两条输出时间轴分开首字等待与生成停顿\n\n\n一条消息从客户端到模型经过哪些环节？\n图解 · 01.01.2　标出请求和回答经过的组件及每次交接的内容\n\n\n服务能生成回答就算满足需求了吗？\n案例 · 01.01.3　对比对话和离线摘要各自优先保障的用户体验",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Infra 技术分层</span>"
+    ]
+  },
+  {
+    "objectID": "ch01.html#软硬件分层",
+    "href": "ch01.html#软硬件分层",
+    "title": "1  Infra 技术分层",
+    "section": "1.2 软硬件分层",
+    "text": "1.2 软硬件分层\n\n模型文件和运行模型的程序如何分工？\n对照 · 01.02.1　展示同一份权重由不同推理引擎加载的边界\n\n\n一个矩阵乘请求如何抵达加速卡？\n图解 · 01.02.2　串起模型层、算子库、运行时、驱动和设备\n\n\n换一块不同架构的卡需要重新核对哪些条件？\n案例 · 01.02.3　列出驱动、算子、数据类型和模型的兼容证据",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Infra 技术分层</span>"
+    ]
+  },
+  {
+    "objectID": "ch01.html#资源约束与服务代价",
+    "href": "ch01.html#资源约束与服务代价",
+    "title": "1  Infra 技术分层",
+    "section": "1.3 资源约束与服务代价",
+    "text": "1.3 资源约束与服务代价\n\n模型为什么可能在处理第一条请求前就放不下？\n图解 · 01.03.1　把常驻权重与启动临时空间分开标在容量图上\n\n\n同一模型为什么有时跑得慢，有时排得久？\n动画 · 01.03.2　分别改变处理速度与到达间隔，展示队列变化\n\n\n多加服务器就一定能降低单次服务成本吗？\n推演 · 01.03.3　让 Agent 对比相同流量下的闲置成本与请求成本",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Infra 技术分层</span>"
+    ]
+  },
+  {
+    "objectID": "ch01.html#定义调优任务",
+    "href": "ch01.html#定义调优任务",
+    "title": "1  Infra 技术分层",
+    "section": "1.4 定义调优任务",
+    "text": "1.4 定义调优任务\n\n业务说要更快，工程团队还缺哪些信息？\n案例 · 01.04.1　把模糊需求转成请求分布、时延目标和质量底线\n\n\n哪些探索可以直接交给 Agent 自主完成？\n对照 · 01.04.2　区分只读诊断、隔离实验与需要生产授权的操作\n\n\nAgent 提议换模型时，谁能决定答案质量是否足够？\n案例 · 01.04.3　明确质量标准的业务来源和越过底线时的处理方式",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Infra 技术分层</span>"
+    ]
+  },
+  {
+    "objectID": "ch02.html",
+    "href": "ch02.html",
+    "title": "2  首次部署",
+    "section": "",
+    "text": "2.1 选择与核对模型\n如何确认权重、分词器和服务均已就绪？",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>首次部署</span>"
+    ]
+  },
+  {
+    "objectID": "ch02.html#选择与核对模型",
+    "href": "ch02.html#选择与核对模型",
+    "title": "2  首次部署",
+    "section": "",
+    "text": "首次部署如何选择适合当前设备的模型？\n案例 · 02.01.1　用公开配置和设备清单说明候选模型的容量余量\n\n\n权重索引怎样把参数名对应到实际文件？\n图解 · 02.01.2　沿一个参数名追踪索引、分片与张量元数据\n\n\n为什么加载相同权重也可能得到不同输入？\n对照 · 02.01.3　对比两套模板和分词配置生成的实际输入序列",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>首次部署</span>"
+    ]
+  },
+  {
+    "objectID": "ch02.html#隔离运行环境",
+    "href": "ch02.html#隔离运行环境",
+    "title": "2  首次部署",
+    "section": "2.2 隔离运行环境",
+    "text": "2.2 隔离运行环境\n\n主机能看到设备，容器中为何仍可能不可用？\n图解 · 02.02.1　按主机、容器、进程三层定位设备可见性\n\n\n怎样确认设备既能被识别又能执行计算？\n实测 · 02.02.2　由 Agent 执行小张量运算并留存设备与结果\n\n\n如何让另一台机器重建同一部署环境？\n案例 · 02.02.3　记录镜像摘要、模型修订、驱动版本和启动配置",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>首次部署</span>"
+    ]
+  },
+  {
+    "objectID": "ch02.html#启动与就绪",
+    "href": "ch02.html#启动与就绪",
+    "title": "2  首次部署",
+    "section": "2.3 启动与就绪",
+    "text": "2.3 启动与就绪\n\n服务启动后，时间都花在哪些阶段？\n实测 · 02.03.1　对齐权重读取、设备加载、预热和就绪日志\n\n\n端口已经监听，为何第一个有效请求还要等？\n动画 · 02.03.2　分开监听、健康检查通过和首次生成成功三个时刻\n\n\n如何定位服务启动失败的第一处原因？\n案例 · 02.03.3　让 Agent 从级联异常中找出首个可验证的失败点",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>首次部署</span>"
+    ]
+  },
+  {
+    "objectID": "ch02.html#第一次服务验收",
+    "href": "ch02.html#第一次服务验收",
+    "title": "2  首次部署",
+    "section": "2.4 第一次服务验收",
+    "text": "2.4 第一次服务验收\n\n最小生成请求需要传入和返回什么？\n实测 · 02.04.1　保存脱敏请求、有效响应、终止原因与版本\n\n\n流式与非流式返回的体验差异在哪里？\n对照 · 02.04.2　使用相同输入和生成限制比较可见输出时刻\n\n\n从一个用户增加到多个用户，先记录什么？\n实测 · 02.04.3　保留逐请求起止时间、实际输出量、失败数与设备水位",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>首次部署</span>"
+    ]
+  },
+  {
+    "objectID": "ch03.html",
+    "href": "ch03.html",
+    "title": "3  请求生命周期",
+    "section": "",
+    "text": "3.1 从消息到输入序列\n客户端收到首字之前，时间花在哪里？",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>请求生命周期</span>"
+    ]
+  },
+  {
+    "objectID": "ch03.html#从消息到输入序列",
+    "href": "ch03.html#从消息到输入序列",
+    "title": "3  请求生命周期",
+    "section": "",
+    "text": "系统提示、角色和用户文字怎样拼成模型输入？\n图解 · 03.01.1　用同一条消息对齐模板渲染前后的文本与控制符\n\n\n一个字符为什么不一定对应一个 token？\n动画 · 03.01.2　展示一个真实分词器的合并过程与最终编号\n\n\n输入已经很长时还能生成多少内容？\n推演 · 03.01.3　让 Agent 核对模板开销、上下文限制与输出预算",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>请求生命周期</span>"
+    ]
+  },
+  {
+    "objectID": "ch03.html#接入与批次形成",
+    "href": "ch03.html#接入与批次形成",
+    "title": "3  请求生命周期",
+    "section": "3.2 接入与批次形成",
+    "text": "3.2 接入与批次形成\n\n哪一台副本收到这条请求？\n图解 · 03.02.1　沿请求标识追踪网关、路由和模型实例的交接\n\n\n请求已被接收，为什么还没有开始前向计算？\n动画 · 03.02.2　区分等待入队、获准执行和实际开始计算的时刻\n\n\n长短请求如何同时进入一次前向计算？\n图解 · 03.02.3　标明请求边界、批内位置和输出归属",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>请求生命周期</span>"
+    ]
+  },
+  {
+    "objectID": "ch03.html#首字与逐步生成",
+    "href": "ch03.html#首字与逐步生成",
+    "title": "3  请求生命周期",
+    "section": "3.3 首字与逐步生成",
+    "text": "3.3 首字与逐步生成\n\n预填充阶段为什么能直接得到首个输出候选？\n动画 · 03.03.1　从提示末位的词表分数连到第一次采样\n\n\n后一个 token 为什么依赖前一个生成结果？\n动画 · 03.03.2　沿两轮生成标出新输入与可复用的历史状态\n\n\n相同前缀再次出现时，哪些工作有机会省掉？\n对照 · 03.03.3　对齐两次输入，指出可复用前缀和仍需处理的后缀",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>请求生命周期</span>"
+    ]
+  },
+  {
+    "objectID": "ch03.html#返回与退出",
+    "href": "ch03.html#返回与退出",
+    "title": "3  请求生命周期",
+    "section": "3.4 返回与退出",
+    "text": "3.4 返回与退出\n\n模型产出一个 token，客户端就会看到一个字吗？\n实测 · 03.04.1　对照模型输出和流式事件，标记合并与空事件\n\n\n生成结束、长度截断和用户取消有何区别？\n对照 · 03.04.2　分别给出三种终止路径的可观测信号\n\n\n客户端断开后，服务端还在继续计算吗？\n案例 · 03.04.3　用同一请求标识关联断连、调度退出与资源回收",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>请求生命周期</span>"
+    ]
+  },
+  {
+    "objectID": "ch04.html",
+    "href": "ch04.html",
+    "title": "4  性能指标",
+    "section": "",
+    "text": "4.1 用户侧时延\n增加并发后，吞吐和单用户速度为什么会分化？\n可并列学习　05 Transformer 前向",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>性能指标</span>"
+    ]
+  },
+  {
+    "objectID": "ch04.html#用户侧时延",
+    "href": "ch04.html#用户侧时延",
+    "title": "4  性能指标",
+    "section": "",
+    "text": "首 token 延迟 TTFT 从哪里计到哪里？\n图解 · 04.01.1　标明发送、响应头、空消息与首个有效输出的区别\n\n\n相邻 token 间隔 ITL 能从流式事件直接得到吗？\n对照 · 04.01.2　用合并输出案例区分事件间隔和真实生成间隔\n\n\n平均每 token 耗时 TPOT 如何关联总时延？\n推演 · 04.01.3　由脚本验证统一计时边界下的关系与单输出例外",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>性能指标</span>"
+    ]
+  },
+  {
+    "objectID": "ch04.html#吞吐与达标服务",
+    "href": "ch04.html#吞吐与达标服务",
+    "title": "4  性能指标",
+    "section": "4.2 吞吐与达标服务",
+    "text": "4.2 吞吐与达标服务\n\n为什么每秒请求数相同，模型工作量却不同？\n对照 · 04.02.1　在相同请求率下比较长输入与长输出的实际计数\n\n\n系统输出吞吐增加时，单用户可能变慢吗？\n实测 · 04.02.2　在同一稳态窗口展示整体吞吐与逐用户生成速度\n\n\n如何统计同时满足时延和质量目标的吞吐？\n伪代码 · 04.02.3　按业务条件过滤达标请求并明确失败请求的去向",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>性能指标</span>"
+    ]
+  },
+  {
+    "objectID": "ch04.html#描述真实负载",
+    "href": "ch04.html#描述真实负载",
+    "title": "4  性能指标",
+    "section": "4.3 描述真实负载",
+    "text": "4.3 描述真实负载\n\n固定并发与固定到达率给系统的压力有何不同？\n动画 · 04.03.1　服务变慢时展示两种发送方式下排队量的变化\n\n\n输入输出均值相同，为什么不能认定负载相同？\n案例 · 04.03.2　用长尾和同会话请求说明均值掩盖的结构\n\n\n怎样描述依赖前缀复用的工作负载？\n推演 · 04.03.3　分别报告命中请求占比和命中输入 token 占比",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>性能指标</span>"
+    ]
+  },
+  {
+    "objectID": "ch04.html#统计可靠性",
+    "href": "ch04.html#统计可靠性",
+    "title": "4  性能指标",
+    "section": "4.4 统计可靠性",
+    "text": "4.4 统计可靠性\n\n为什么平均延迟可能掩盖严重卡顿？\n图解 · 04.04.1　在同一分布上标出中位数、尾部分位数和样本数\n\n\n超时和取消样本如何影响测试结论？\n对照 · 04.04.2　对比只看成功请求和计入失败量时的服务判断\n\n\n怎样避免启动与排空过程扭曲吞吐？\n实测 · 04.04.3　标明预热、稳态和排空边界并记录跨窗口请求口径",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>性能指标</span>"
+    ]
+  },
+  {
+    "objectID": "ch04.html#寻找服务工作点",
+    "href": "ch04.html#寻找服务工作点",
+    "title": "4  性能指标",
+    "section": "4.5 寻找服务工作点",
+    "text": "4.5 寻找服务工作点\n\n并发增加到哪里，吞吐开始趋于平缓？\n实测 · 04.05.1　由 Agent 扫描并发并保留逐点吞吐、延迟和错误率\n\n\n如何区分客户端发不动与服务端已饱和？\n案例 · 04.05.2　对齐目标到达率、实际发出率和服务端队列\n\n\n交互服务与离线任务应选择同一并发吗？\n推演 · 04.05.3　按两种业务约束从同一组测量中选择工作点",
+    "crumbs": [
+      "第 1 篇　走进推理系统",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>性能指标</span>"
+    ]
+  },
+  {
+    "objectID": "ch05.html",
+    "href": "ch05.html",
+    "title": "5  Transformer 前向",
+    "section": "",
+    "text": "5.1 读懂张量形状\n一个 token 在每一层如何变换形状？\n可并列学习　04 性能指标",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Transformer 前向</span>"
+    ]
+  },
+  {
+    "objectID": "ch05.html#读懂张量形状",
+    "href": "ch05.html#读懂张量形状",
+    "title": "5  Transformer 前向",
+    "section": "",
+    "text": "批量、序列和隐藏维分别描述什么？\n图解 · 05.01.1　给短句组标上批次、位置和特征三条坐标轴\n\n\n为什么变换形状后可能仍引用同一块内存？\n实测 · 05.01.2　让 Agent 检查转置与重排后的步长、地址和复制行为\n\n\n广播相加怎样把一份偏置施加到所有位置？\n动画 · 05.01.3　从偏置向量追踪到各行，指出不兼容的维度",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Transformer 前向</span>"
+    ]
+  },
+  {
+    "objectID": "ch05.html#从词表到隐藏状态",
+    "href": "ch05.html#从词表到隐藏状态",
+    "title": "5  Transformer 前向",
+    "section": "5.2 从词表到隐藏状态",
+    "text": "5.2 从词表到隐藏状态\n\n分词编号怎样变成能够参与运算的向量？\n动画 · 05.02.1　选取重复编号，追踪嵌入表读出行与输出位置\n\n\n线性层如何把输入特征映射到另一组通道？\n图解 · 05.02.2　明确权重存储方向与实际矩阵乘法的维度对应\n\n\n最后一个隐藏向量怎样变成词表分数？\n伪代码 · 05.02.3　说明末位置选择和词表投影各自改变的维度",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Transformer 前向</span>"
+    ]
+  },
+  {
+    "objectID": "ch05.html#拆开一层-transformer",
+    "href": "ch05.html#拆开一层-transformer",
+    "title": "5  Transformer 前向",
+    "section": "5.3 拆开一层 Transformer",
+    "text": "5.3 拆开一层 Transformer\n\n一层中哪些步骤混合位置，哪些只处理单个位置？\n图解 · 05.03.1　沿一条残差路径标出注意力与前馈层的信息来源\n\n\n残差为什么要求相加的两路形状一致？\n动画 · 05.03.2　展示输入旁路和分支投影在相同特征维度汇合\n\n\nRMSNorm 与 LayerNorm 在归一化什么？\n对照 · 05.03.3　用脚本比较同一输入的归约轴、中心化和输出变化",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Transformer 前向</span>"
+    ]
+  },
+  {
+    "objectID": "ch05.html#前馈层与门控",
+    "href": "ch05.html#前馈层与门控",
+    "title": "5  Transformer 前向",
+    "section": "5.4 前馈层与门控",
+    "text": "5.4 前馈层与门控\n\n为什么前馈层先扩展维度再降回去？\n图解 · 05.04.1　对齐升维、非线性和降维的权重与激活形状\n\n\nSwiGLU 的两条投影分支如何合并？\n伪代码 · 05.04.2　给出激活与逐元素相乘的顺序和中间形状\n\n\n稠密前馈层与路由专家层如何改变计算范围？\n对照 · 05.04.3　用两个 token 的路径区分常驻参数和实际激活参数",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Transformer 前向</span>"
+    ]
+  },
+  {
+    "objectID": "ch05.html#读配置并核算模型规模",
+    "href": "ch05.html#读配置并核算模型规模",
+    "title": "5  Transformer 前向",
+    "section": "5.5 读配置并核算模型规模",
+    "text": "5.5 读配置并核算模型规模\n\n如何从模型配置追踪到真实权重张量？\n实测 · 05.05.1　让 Agent 对照配置项与权重头信息并列出差异\n\n\n共享嵌入权重会怎样影响模型占用估算？\n推演 · 05.05.2　对比逻辑参数引用数和去重后的实际存储字节数\n\n\n模型大小能直接代表一次生成的计算量吗？\n案例 · 05.05.3　说明输入长度、激活参数与词表投影对代价的影响",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Transformer 前向</span>"
+    ]
+  },
+  {
+    "objectID": "ch06.html",
+    "href": "ch06.html",
+    "title": "6  Attention 架构",
+    "section": "",
+    "text": "6.1 从相关性到注意力输出\nMHA、GQA 和 MLA 分别保留哪些历史信息？",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Attention 架构</span>"
+    ]
+  },
+  {
+    "objectID": "ch06.html#从相关性到注意力输出",
+    "href": "ch06.html#从相关性到注意力输出",
+    "title": "6  Attention 架构",
+    "section": "",
+    "text": "Query、Key 和 Value 分别携带什么信息？\n动画 · 06.01.1　对齐同一输入的三组投影及各自在后续计算中的去向\n\n\n分数为什么要缩放再做 Softmax？\n对照 · 06.01.2　让脚本比较不同头维下缩放前后的分布与饱和程度\n\n\n归一化权重如何汇聚历史信息？\n动画 · 06.01.3　追踪一行权重与对应值向量相乘并累加的结果",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Attention 架构</span>"
+    ]
+  },
+  {
+    "objectID": "ch06.html#可见性与位置",
+    "href": "ch06.html#可见性与位置",
+    "title": "6  Attention 架构",
+    "section": "6.2 可见性与位置",
+    "text": "6.2 可见性与位置\n\n因果掩码如何防止当前位置看到未来？\n动画 · 06.02.1　逐行点亮可见的键位置，确认对角线没有被错遮\n\n\n补齐掩码和因果掩码分别解决什么问题？\n对照 · 06.02.2　对两条不等长输入标出补齐区和未来位置\n\n\n绝对位置和相对位置如何区分相同词的不同用法？\n图解 · 06.02.3　用重复词序列定位位置信息进入计算的环节",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Attention 架构</span>"
+    ]
+  },
+  {
+    "objectID": "ch06.html#旋转位置编码",
+    "href": "ch06.html#旋转位置编码",
+    "title": "6  Attention 架构",
+    "section": "6.3 旋转位置编码",
+    "text": "6.3 旋转位置编码\n\nRoPE 如何通过旋转改变查询与键的相对关系？\n动画 · 06.03.1　用二维向量演示位置差与旋转后内积的联系\n\n\n分块输入时为什么不能让位置编号每块归零？\n实测 · 06.03.2　比较连续编号和分块重置时同一后缀的注意力输出\n\n\n扩展上下文为何需要核对位置缩放配置？\n案例 · 06.03.3　区分可接收长度、位置映射和长文本任务质量",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Attention 架构</span>"
+    ]
+  },
+  {
+    "objectID": "ch06.html#多头与共享表示",
+    "href": "ch06.html#多头与共享表示",
+    "title": "6  Attention 架构",
+    "section": "6.4 多头与共享表示",
+    "text": "6.4 多头与共享表示\n\n多头注意力如何拆分、计算再拼接？\n动画 · 06.04.1　追踪头维重排、逐头聚合及最终输出投影\n\n\nGQA 和 MQA 具体共享了哪些张量？\n图解 · 06.04.2　固定查询头数，画出三种头配置的键值共享关系\n\n\nMLA 压缩了哪部分历史信息？\n对照 · 06.04.3　区分联合潜变量、位置分量与完整键值的存储布局",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Attention 架构</span>"
+    ]
+  },
+  {
+    "objectID": "ch06.html#长度与计算复杂度",
+    "href": "ch06.html#长度与计算复杂度",
+    "title": "6  Attention 架构",
+    "section": "6.5 长度与计算复杂度",
+    "text": "6.5 长度与计算复杂度\n\n为什么全长预填充的注意力工作量随长度近似平方增长？\n动画 · 06.05.1　绘制因果三角形并用脚本统计长度翻倍后的可见位置对\n\n\n单步生成只新增一个查询，为什么仍受历史长度影响？\n图解 · 06.05.2　对比新增查询行数与每行需要访问的历史范围\n\n\n注意力中间矩阵多大，实际一定要完整保存吗？\n推演 · 06.05.3　分开报告逻辑矩阵尺寸和实现可能采取的分块存储",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Attention 架构</span>"
+    ]
+  },
+  {
+    "objectID": "ch07.html",
+    "href": "ch07.html",
+    "title": "7  预填充与解码",
+    "section": "",
+    "text": "7.1 找出重复计算\n输入 ABC 后生成 D 和 E，分别在哪一轮写入 KV？",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>预填充与解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch07.html#找出重复计算",
+    "href": "ch07.html#找出重复计算",
+    "title": "7  预填充与解码",
+    "section": "",
+    "text": "不保存历史状态时，生成下一个 token 要重做什么？\n动画 · 07.01.1　对齐相邻两轮全序列前向并标出不变的投影\n\n\n因果模型为何可以复用旧位置的键和值？\n图解 · 07.01.2　明确固定权重、位置和前缀时历史状态不依赖追加内容\n\n\n普通自回归为什么无需缓存全部历史查询？\n伪代码 · 07.01.3　用新位置查询与历史键值的依赖解释读取范围",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>预填充与解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch07.html#预填充建立状态",
+    "href": "ch07.html#预填充建立状态",
+    "title": "7  预填充与解码",
+    "section": "7.2 预填充建立状态",
+    "text": "7.2 预填充建立状态\n\nPrefill 如何并行处理多个有先后依赖的位置？\n动画 · 07.02.1　展示每层并行生成投影与因果可见范围的区别\n\n\n输入已有可复用前缀时还需要计算什么？\n图解 · 07.02.2　标出新位置读取的旧键值和本块新增的可见位置\n\n\n首个输出在哪个时刻产生，它的 KV 已经写入了吗？\n动画 · 07.02.3　用输入 ABC 和首个输出 D 区分预测时刻与写入时刻",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>预填充与解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch07.html#单步解码更新",
+    "href": "ch07.html#单步解码更新",
+    "title": "7  预填充与解码",
+    "section": "7.3 单步解码更新",
+    "text": "7.3 单步解码更新\n\n生成 D 后，下一轮如何在各层追加状态？\n动画 · 07.03.1　突出当前步读取 ABC、写入 D 并预测 E 的过程\n\n\n缓存实现与整段重算的结果应如何比较？\n实测 · 07.03.2　固定输入轨迹，由 Agent 对齐各步分数并报告数值偏差\n\n\n为什么生成最后一个 token 后可能不再有下一次前向？\n案例 · 07.03.3　用终止条件说明提交输出数与实际更新状态次数的关系",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>预填充与解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch07.html#普通-kv-容量模型",
+    "href": "ch07.html#普通-kv-容量模型",
+    "title": "7  预填充与解码",
+    "section": "7.4 普通 KV 容量模型",
+    "text": "7.4 普通 KV 容量模型\n\n普通全长 KV 每个 token 需要多少字节？\n推演 · 07.04.1　让 Agent 从层数、键值头、头维与元素精度推导单位\n\n\n同样长的请求从 MHA 换成 GQA 会省多少存储？\n对照 · 07.04.2　固定其余维度，比较配置推算值并核对张量元素数\n\n\n一批不等长请求的总占用应如何估算？\n伪代码 · 07.04.3　区分独立有效位置总量、补齐长度和共享前缀假设",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>预填充与解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch07.html#容量估算的边界",
+    "href": "ch07.html#容量估算的边界",
+    "title": "7  预填充与解码",
+    "section": "7.5 容量估算的边界",
+    "text": "7.5 容量估算的边界\n\n为什么标准 KV 公式不能直接套用到 MLA？\n图解 · 07.05.1　按实际保存的潜变量与位置分量重新列出容量项\n\n\n单卡占用为什么不能一律用总量除以卡数？\n案例 · 07.05.2　对照键值头分片和复制时每个设备持有的状态\n\n\n模型加载后的剩余显存能否全部装入 KV？\n实测 · 07.05.3　分列预留池、活跃数据、运行时余量与测量口径",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>预填充与解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch07.html#阶段性能对比",
+    "href": "ch07.html#阶段性能对比",
+    "title": "7  预填充与解码",
+    "section": "7.6 阶段性能对比",
+    "text": "7.6 阶段性能对比\n\n同一个模型为什么存在两种典型矩阵形状？\n图解 · 07.06.1　分别标出输入块和解码批次对投影矩阵行数的贡献\n\n\n增加并发为何能摊薄权重读取又会增加 KV 压力？\n推演 · 07.06.2　用脚本分列每轮权重读取假设和历史数据规模\n\n\n如何判断输入变长主要影响了哪一段等待？\n实测 · 07.06.3　固定生成配置，分别扫描输入与输出长度并记录分段耗时\n跨章对照　14 KV 分页管理　容量与物理页的差距",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>预填充与解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch08.html",
+    "href": "ch08.html",
+    "title": "8  采样与输出控制",
+    "section": "",
+    "text": "8.1 词表分数与采样\n相同的词表分数如何产生不同的输出？\n可并列学习　09 CPU 与加速器",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>采样与输出控制</span>"
+    ]
+  },
+  {
+    "objectID": "ch08.html#词表分数与采样",
+    "href": "ch08.html#词表分数与采样",
+    "title": "8  采样与输出控制",
+    "section": "",
+    "text": "贪心选择和按概率采样各适合什么目标？\n对照 · 08.01.1　固定一组词表分数，展示两种策略的选择分布\n\n\n温度调高后，哪些候选的相对机会发生了变化？\n动画 · 08.01.2　调节正温度并联动展示概率曲线与排序\n\n\n请求每个位置的对数概率会增加哪些工作？\n案例 · 08.01.3　对比仅输出文本和额外返回候选分数的运算与传输",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>采样与输出控制</span>"
+    ]
+  },
+  {
+    "objectID": "ch08.html#候选裁剪与搜索",
+    "href": "ch08.html#候选裁剪与搜索",
+    "title": "8  采样与输出控制",
+    "section": "8.2 候选裁剪与搜索",
+    "text": "8.2 候选裁剪与搜索\n\nTop-k 和 Top-p 在尖锐与平坦分布下如何筛选？\n动画 · 08.02.1　固定参数，展示两类分布保留的候选数与累计概率\n\n\nMin-p 和重复惩罚如何影响候选集合？\n对照 · 08.02.2　用同一段历史分别展示相对概率阈值与已见词惩罚\n\n\n束搜索为什么需要维护多条生成路径？\n图解 · 08.02.3　画出两步扩展、累计评分、剪枝及对应历史状态",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>采样与输出控制</span>"
+    ]
+  },
+  {
+    "objectID": "ch08.html#终止与输出约束",
+    "href": "ch08.html#终止与输出约束",
+    "title": "8  采样与输出控制",
+    "section": "8.3 终止与输出约束",
+    "text": "8.3 终止与输出约束\n\n停止串跨越多个 token 时如何识别结束？\n伪代码 · 08.03.1　演示跨块保留部分匹配并区分长度上限和自然结束\n\n\n语法约束如何防止非法字段进入输出？\n动画 · 08.03.2　跟踪一个 JSON 字段生成时的合法候选与状态转移\n\n\n工具调用和推理内容怎样从流式文本中分离？\n案例 · 08.03.3　用跨片段边界展示解析状态与参数完整性检查",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>采样与输出控制</span>"
+    ]
+  },
+  {
+    "objectID": "ch08.html#确定性与质量回归",
+    "href": "ch08.html#确定性与质量回归",
+    "title": "8  采样与输出控制",
+    "section": "8.4 确定性与质量回归",
+    "text": "8.4 确定性与质量回归\n\n随机种子固定后，为什么仍可能产生不同回答？\n案例 · 08.04.1　区分随机数序列、浮点偏差和批次变化的影响\n\n\n两次生成开始分叉时，如何定位第一个差异？\n实测 · 08.04.2　让 Agent 固定历史，比较首个分歧处的候选排序和分数差\n\n\n服务优化后如何判断输出变化是否可以接受？\n推演 · 08.04.3　由业务指定质量底线，分别评估确定性样例与开放式任务",
+    "crumbs": [
+      "第 2 篇　模型的前向计算",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>采样与输出控制</span>"
+    ]
+  },
+  {
+    "objectID": "ch09.html",
+    "href": "ch09.html",
+    "title": "9  CPU 与加速器",
+    "section": "",
+    "text": "9.1 从主机到加速器\n数据从主机内存到矩阵单元，经过哪些位置？\n可并列学习　08 采样与输出控制\n打开一维线程索引动画　·　查看静态图",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>CPU 与加速器</span>"
+    ]
+  },
+  {
+    "objectID": "ch09.html#从主机到加速器",
+    "href": "ch09.html#从主机到加速器",
+    "title": "9  CPU 与加速器",
+    "section": "",
+    "text": "一次前向里 CPU 和加速器各自做了哪些工作？\n图解 · 09.01.1　对齐主机准备、数据搬运、内核执行与结果返回\n\n\n为什么主机忙于切换线程时加速卡可能空等？\n实测 · 09.01.2　用同一时间窗关联线程运行队列与设备空闲区间\n\n\n双路服务器中线程靠近设备就足够了吗？\n案例 · 09.01.3　让 Agent 同时核对线程所在核、内存页归属与设备拓扑",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>CPU 与加速器</span>"
+    ]
+  },
+  {
+    "objectID": "ch09.html#cuda-线程与数据映射",
+    "href": "ch09.html#cuda-线程与数据映射",
+    "title": "9  CPU 与加速器",
+    "section": "9.2 CUDA 线程与数据映射",
+    "text": "9.2 CUDA 线程与数据映射\n\n10 个元素分给 3 个块、每块 4 个线程，哪两个线程不能写入？\n动画 · 09.02.1　联动块号、局部号与全局索引，显示下标 10 和 11 被拦截\n\n\n处理图像或矩阵时，二维线程坐标怎样对应行列？\n图解 · 09.02.2　用非方阵对齐横纵坐标、行跨度和两端边界\n\n\n数据规模超过启动线程数时怎样覆盖剩余元素？\n伪代码 · 09.02.3　由程序验证按网格跨度循环后每个有效位置恰好写入一次",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>CPU 与加速器</span>"
+    ]
+  },
+  {
+    "objectID": "ch09.html#线程束与计算资源",
+    "href": "ch09.html#线程束与计算资源",
+    "title": "9  CPU 与加速器",
+    "section": "9.3 线程束与计算资源",
+    "text": "9.3 线程束与计算资源\n\n线程块怎样分配到 SM，块号代表执行顺序吗？\n动画 · 09.03.1　展示相同逻辑索引在两种合法驻留顺序下的映射\n\n\n一个 Warp 中的线程走不同分支会怎样？\n动画 · 09.03.2　逐条显示执行路径与活跃线程掩码，区分分支和越界\n\n\n提高 Occupancy 为什么不一定提高吞吐？\n对照 · 09.03.3　对比驻留线程束上限、可发射工作与实际运行时间",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>CPU 与加速器</span>"
+    ]
+  },
+  {
+    "objectID": "ch09.html#片上与片外存储",
+    "href": "ch09.html#片上与片外存储",
+    "title": "9  CPU 与加速器",
+    "section": "9.4 片上与片外存储",
+    "text": "9.4 片上与片外存储\n\n寄存器、共享内存和 HBM 各自适合保留什么？\n图解 · 09.04.1　按线程私有、块内共享和全局可见标注数据作用域\n\n\n相邻线程跨步读取为什么可能浪费带宽？\n动画 · 09.04.2　并排展示连续与跨步地址落入的内存事务范围\n\n\n数据已经读入共享内存，为什么仍可能排队？\n推演 · 09.04.3　用明确的存储体映射假设区分地址冲突与同址广播",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>CPU 与加速器</span>"
+    ]
+  },
+  {
+    "objectID": "ch09.html#复制与异步执行",
+    "href": "ch09.html#复制与异步执行",
+    "title": "9  CPU 与加速器",
+    "section": "9.5 复制与异步执行",
+    "text": "9.5 复制与异步执行\n\n锁页内存怎样改变主机与设备间的复制路径？\n图解 · 09.05.1　对照普通与锁页缓冲区的中转、异步条件和主机代价\n\n\n多个 Stream 什么时候可以安全重叠执行？\n动画 · 09.05.2　用事件标明跨流依赖并指出不可并发的读写关系\n\n\n双缓冲能隐藏多少数据搬运时间？\n实测 · 09.05.3　在相同传输量下对比串行和交错执行的时间线与内存峰值",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>CPU 与加速器</span>"
+    ]
+  },
+  {
+    "objectID": "ch09.html#跨平台理解硬件",
+    "href": "ch09.html#跨平台理解硬件",
+    "title": "9  CPU 与加速器",
+    "section": "9.6 跨平台理解硬件",
+    "text": "9.6 跨平台理解硬件\n\n矩阵单元和通用计算单元怎样分担一个算子？\n图解 · 09.06.1　区分矩阵乘加、向量归一化以及地址计算的执行需求\n\n\n从 GPU 迁移到 NPU 或 PPU，哪些概念能沿用？\n对照 · 09.06.2　根据具体厂商资料映射计算、存储、搬运与同步机制\n\n\n如何判断推理框架是否真的走到了目标芯片的高效路径？\n实测 · 09.06.3　让 Agent 对齐设备型号、后端选择与实际执行内核",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>CPU 与加速器</span>"
+    ]
+  },
+  {
+    "objectID": "ch10.html",
+    "href": "ch10.html",
+    "title": "10  Roofline 模型",
+    "section": "",
+    "text": "10.1 算力与工作量\n计算量和访存量分别给出怎样的耗时下界？",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Roofline 模型</span>"
+    ]
+  },
+  {
+    "objectID": "ch10.html#算力与工作量",
+    "href": "ch10.html#算力与工作量",
+    "title": "10  Roofline 模型",
+    "section": "",
+    "text": "FLOP 和 FLOP/s 在一次推理中分别描述什么？\n推演 · 10.01.1　用同一矩阵算例区分运算次数、执行时间和速率\n\n\n为何厂商公布的峰值不能直接拿来预测速度？\n对照 · 10.01.2　核对精度、稠密度、累加方式和乘加计数口径\n\n\n如何比较两种实现的有效算力？\n实测 · 10.01.3　固定有用工作量，由脚本报告同步计时和每秒有效运算",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Roofline 模型</span>"
+    ]
+  },
+  {
+    "objectID": "ch10.html#带宽与搬运量",
+    "href": "ch10.html#带宽与搬运量",
+    "title": "10  Roofline 模型",
+    "section": "10.2 带宽与搬运量",
+    "text": "10.2 带宽与搬运量\n\n一次模型计算到底跨越了哪些带宽边界？\n图解 · 10.02.1　分别标出主机内存、PCIe、设备互联和显存的数据流\n\n\n逻辑张量大小为什么不同于实际显存流量？\n案例 · 10.02.2　用缓存命中、重复读取和中间写回解释字节量差异\n\n\n怎样获得适合目标设备的可持续带宽？\n实测 · 10.02.3　记录工作集、读写比例和计时方法，区分实测值与标称值",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Roofline 模型</span>"
+    ]
+  },
+  {
+    "objectID": "ch10.html#算术强度与性能上限",
+    "href": "ch10.html#算术强度与性能上限",
+    "title": "10  Roofline 模型",
+    "section": "10.3 算术强度与性能上限",
+    "text": "10.3 算术强度与性能上限\n\n算术强度为什么必须注明在哪一级存储上度量？\n推演 · 10.03.1　对同一算子分别按片上与显存流量生成强度估算\n\n\nRoofline 的斜线和水平线各由什么决定？\n图解 · 10.03.2　由 Agent 绘制两类上限和转折点并写清坐标单位\n\n\n改变批量时，一个算子为何会跨过转折点？\n动画 · 10.03.3　联动批量、权重复用和算术强度，区分理论上限与实测速率",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Roofline 模型</span>"
+    ]
+  },
+  {
+    "objectID": "ch10.html#从算子推到推理速度",
+    "href": "ch10.html#从算子推到推理速度",
+    "title": "10  Roofline 模型",
+    "section": "10.4 从算子推到推理速度",
+    "text": "10.4 从算子推到推理速度\n\n如何给预填充时间估一个理想下界？\n推演 · 10.04.1　由脚本分列投影、前馈与因果注意力的主要运算量\n\n\n解码阶段能否仅靠权重大小估算生成速度？\n推演 · 10.04.2　扫描批量和历史长度，分列权重与 KV 读取的假设\n\n\n单步时间如何换算成单用户速度和系统吞吐？\n对照 · 10.04.3　给出同一批次的有效提交量、每步耗时与单序列提交量",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Roofline 模型</span>"
+    ]
+  },
+  {
+    "objectID": "ch10.html#性能差距与优化价值",
+    "href": "ch10.html#性能差距与优化价值",
+    "title": "10  Roofline 模型",
+    "section": "10.5 性能差距与优化价值",
+    "text": "10.5 性能差距与优化价值\n\nMFU 与带宽利用率分别能说明什么？\n案例 · 10.05.1　核对有效运算和设备字节计数，说明两类指标的适用范围\n\n\n测量点远低于两条上限时应该查什么？\n实测 · 10.05.2　让 Agent 关联发射间隙、形状利用率与同步等待证据\n\n\n局部算子提速对用户等待最多有多大影响？\n推演 · 10.05.3　用关键路径上的可缩短占比估算收益并注明重叠假设",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Roofline 模型</span>"
+    ]
+  },
+  {
+    "objectID": "ch11.html",
+    "href": "ch11.html",
+    "title": "11  GEMM 内核优化",
+    "section": "",
+    "text": "11.1 矩阵乘的工作划分\n相同权重在不同批量下，矩阵乘效率为何不同？",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>GEMM 内核优化</span>"
+    ]
+  },
+  {
+    "objectID": "ch11.html#矩阵乘的工作划分",
+    "href": "ch11.html#矩阵乘的工作划分",
+    "title": "11  GEMM 内核优化",
+    "section": "",
+    "text": "推理里的 M、N、K 分别由什么决定？\n图解 · 11.01.1　将一次真实投影的输入行、输出通道和归约轴对齐\n\n\n一个输出元素怎样由两条向量累加得到？\n伪代码 · 11.01.2　把三个循环下标对应到输出位置与内积累计顺序\n\n\nGEMV、小 M 的 GEMM 和批量矩阵乘有何区别？\n对照 · 11.01.3　比较权重复用范围、独立矩阵数量和任务形状",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>GEMM 内核优化</span>"
+    ]
+  },
+  {
+    "objectID": "ch11.html#分块与数据复用",
+    "href": "ch11.html#分块与数据复用",
+    "title": "11  GEMM 内核优化",
+    "section": "11.2 分块与数据复用",
+    "text": "11.2 分块与数据复用\n\n为什么相邻输出元素会反复读取相同数据？\n动画 · 11.02.1　高亮两块输入中被多个输出元素共享的行与列\n\n\n沿 K 维逐块搬运时，累加结果保留在哪里？\n动画 · 11.02.2　逐步更新同一输出块并标出最后一次写回\n\n\n块、线程束和寄存器如何分担一个输出区域？\n图解 · 11.02.3　从大矩阵逐级放大到单个执行单元持有的局部结果",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>GEMM 内核优化</span>"
+    ]
+  },
+  {
+    "objectID": "ch11.html#数据布局与数值精度",
+    "href": "ch11.html#数据布局与数值精度",
+    "title": "11  GEMM 内核优化",
+    "section": "11.3 数据布局与数值精度",
+    "text": "11.3 数据布局与数值精度\n\n输入布局怎样影响连续读取和转置成本？\n图解 · 11.03.1　对比行列跨度及预重排与运行时转置的数据路径\n\n\n矩阵指令要求的形状与对齐会怎样影响尾块？\n动画 · 11.03.2　用非整除尺寸演示无效位置屏蔽与补齐开销\n\n\n为什么输入位宽与累加位宽可以不同？\n实测 · 11.03.3　用相同输入对比两种可用累加路径和高精度参考结果",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>GEMM 内核优化</span>"
+    ]
+  },
+  {
+    "objectID": "ch11.html#流水化与并行度",
+    "href": "ch11.html#流水化与并行度",
+    "title": "11  GEMM 内核优化",
+    "section": "11.4 流水化与并行度",
+    "text": "11.4 流水化与并行度\n\n提前加载下一块数据能隐藏哪些等待？\n动画 · 11.04.1　对齐加载、计算、同步和缓冲区重新使用的时刻\n\n\n为什么增加流水级数或放大 Tile 反而可能变慢？\n实测 · 11.04.2　保持输入形状不变，记录寄存器、共享内存和驻留变化\n\n\nSplit-K 什么时候值得付出额外合并成本？\n推演 · 11.04.3　对比独立输出块不足时的并行收益与部分和读写",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>GEMM 内核优化</span>"
+    ]
+  },
+  {
+    "objectID": "ch11.html#不规则工作负载",
+    "href": "ch11.html#不规则工作负载",
+    "title": "11  GEMM 内核优化",
+    "section": "11.5 不规则工作负载",
+    "text": "11.5 不规则工作负载\n\n为什么最后一轮线程块可能用不满所有 SM？\n动画 · 11.05.1　展示不同网格大小下最后一轮剩余工作和设备空闲\n\n\nGrouped GEMM 如何容纳每个专家不同的输入行数？\n图解 · 11.05.2　把路由后的行数分布映射到多组矩阵任务与补齐量\n\n\n持久化内核怎样让已驻留的块继续领取任务？\n伪代码 · 11.05.3　对比固定块映射和循环取任务时的调度及退出条件",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>GEMM 内核优化</span>"
+    ]
+  },
+  {
+    "objectID": "ch11.html#实现与调优实验",
+    "href": "ch11.html#实现与调优实验",
+    "title": "11  GEMM 内核优化",
+    "section": "11.6 实现与调优实验",
+    "text": "11.6 实现与调优实验\n\n何时使用厂商库，何时值得写专用内核？\n对照 · 11.06.1　比较 cuBLAS、CUTLASS、Triton 与专用实现的适配成本\n\n\n如何让 Agent 验证自定义矩阵乘的正确性？\n实测 · 11.06.2　覆盖非整除尺寸、边界掩码和累加误差并保存参考输出\n\n\n怎样避免自动调优只对一种形状有效？\n实测 · 11.06.3　按真实形状频率比较多组候选，分开首次编译与稳态耗时",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>GEMM 内核优化</span>"
+    ]
+  },
+  {
+    "objectID": "ch12.html",
+    "href": "ch12.html",
+    "title": "12  高效注意力算子",
+    "section": "",
+    "text": "12.1 朴素注意力的搬运开销\nFlashAttention 如何减少中间数据搬运？",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>高效注意力算子</span>"
+    ]
+  },
+  {
+    "objectID": "ch12.html#朴素注意力的搬运开销",
+    "href": "ch12.html#朴素注意力的搬运开销",
+    "title": "12  高效注意力算子",
+    "section": "",
+    "text": "计算标准注意力时会生成哪些中间张量？\n伪代码 · 12.01.1　标出分数、掩码、概率和输出的形状及生存区间\n\n\n为什么长输入下完整分数矩阵可能成为负担？\n推演 · 12.01.2　由脚本扫描序列长度并区分多头中间存储与持久 KV\n\n\n如何建立注意力优化的正确性基线？\n实测 · 12.01.3　固定输入和掩码并记录高精度参考输出及误差容限",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>高效注意力算子</span>"
+    ]
+  },
+  {
+    "objectID": "ch12.html#在线-softmax",
+    "href": "ch12.html#在线-softmax",
+    "title": "12  高效注意力算子",
+    "section": "12.2 在线 Softmax",
+    "text": "12.2 在线 Softmax\n\n为什么直接对分数取指数会溢出？\n对照 · 12.02.1　用极端输入比较直接求值与减去最大值的数值表现\n\n\n新数据块出现更大分数时，旧结果如何修正？\n动画 · 12.02.2　联动更新最大值、指数和与未归一化输出的缩放\n\n\n分块归一化与全量计算能否得到一致结果？\n实测 · 12.02.3　改变分块与输入范围，报告相对参考实现的数值误差",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>高效注意力算子</span>"
+    ]
+  },
+  {
+    "objectID": "ch12.html#flashattention-的分块执行",
+    "href": "ch12.html#flashattention-的分块执行",
+    "title": "12  高效注意力算子",
+    "section": "12.3 FlashAttention 的分块执行",
+    "text": "12.3 FlashAttention 的分块执行\n\n查询块如何在片上逐段处理键和值？\n动画 · 12.03.1　沿一个查询块展示数据搬入、局部累计和最终写回\n\n\n因果注意力中哪些块可跳过，哪些需要逐元素屏蔽？\n图解 · 12.03.2　区分完全不可见块、完全可见块和对角线边界块\n\n\n减少显存往返是否改变了全注意力的计算复杂度？\n对照 · 12.03.3　分别比较逻辑位置对数、峰值临时存储与设备流量",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>高效注意力算子</span>"
+    ]
+  },
+  {
+    "objectID": "ch12.html#长历史单步解码",
+    "href": "ch12.html#长历史单步解码",
+    "title": "12  高效注意力算子",
+    "section": "12.4 长历史单步解码",
+    "text": "12.4 长历史单步解码\n\n单个新查询为什么可能暴露不够多的并行任务？\n图解 · 12.04.1　固定批量与头数，对比输入长度变化时的查询块数量\n\n\nFlash-Decoding 怎样通过 Split-KV 分摊历史？\n动画 · 12.04.2　演示各段局部输出与归一化统计如何准确合并\n\n\n历史切得越细就一定越快吗？\n实测 · 12.04.3　扫描切分数，记录临时缓冲、合并耗时和完整单步时间",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>高效注意力算子</span>"
+    ]
+  },
+  {
+    "objectID": "ch12.html#不同缓存表示的内核",
+    "href": "ch12.html#不同缓存表示的内核",
+    "title": "12  高效注意力算子",
+    "section": "12.5 不同缓存表示的内核",
+    "text": "12.5 不同缓存表示的内核\n\n分页存储时内核如何找到逻辑连续的历史？\n动画 · 12.05.1　给出页表与页内偏移，追踪跨页对应的物理页\n\n\nMLA 内核为什么需要针对压缩表示设计读取方式？\n图解 · 12.05.2　对照潜变量与位置分量的读取、投影和聚合路径\n\n\n稀疏注意力减少计算后还要付出什么代价？\n案例 · 12.05.3　列出索引筛选、不规则读取和聚合的额外成本",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>高效注意力算子</span>"
+    ]
+  },
+  {
+    "objectID": "ch12.html#选择并验证注意力后端",
+    "href": "ch12.html#选择并验证注意力后端",
+    "title": "12  高效注意力算子",
+    "section": "12.6 选择并验证注意力后端",
+    "text": "12.6 选择并验证注意力后端\n\n怎样筛选适合给定模型和设备的注意力后端？\n对照 · 12.06.1　比较 FlashInfer、FlashMLA、Triton 的限制\n\n\n同一个模型为何可能为两个阶段选择不同后端？\n实测 · 12.06.2　让 Agent 分阶段扫描批量和长度并核对实际执行内核\n\n\n内核加速能否传递到首字和逐步生成体验？\n实测 · 12.06.3　固定请求轨迹，对齐输出质量、内核计时与端到端指标\n跨章对照　25 稀疏注意力　少搬数据与少看位置",
+    "crumbs": [
+      "第 3 篇　硬件与算子性能",
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>高效注意力算子</span>"
+    ]
+  },
+  {
+    "objectID": "ch13.html",
+    "href": "ch13.html",
+    "title": "13  引擎架构与源码",
+    "section": "",
+    "text": "13.1 请求与进程边界\n调度器如何把请求组织成设备可执行的一批张量？",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>引擎架构与源码</span>"
+    ]
+  },
+  {
+    "objectID": "ch13.html#请求与进程边界",
+    "href": "ch13.html#请求与进程边界",
+    "title": "13  引擎架构与源码",
+    "section": "",
+    "text": "同一条提示从 HTTP 入口到分词结果经过哪些环节？\n图解 · 13.01.1　标出对话模板、分词和入队的边界及对应请求标识\n\n\n为什么一个服务端口背后可能有多个进程？\n图解 · 13.01.2　关联实际进程树与分词、调度及执行职责，注明启动配置\n\n\n跨进程发送一条请求要付出哪些代价？\n实测 · 13.01.3　分开测量序列化、队列等待与接收耗时，保留消息大小",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>引擎架构与源码</span>"
+    ]
+  },
+  {
+    "objectID": "ch13.html#从请求到张量",
+    "href": "ch13.html#从请求到张量",
+    "title": "13  引擎架构与源码",
+    "section": "13.2 从请求到张量",
+    "text": "13.2 从请求到张量\n\n调度器怎样把长短不同的请求放到同一批？\n动画 · 13.02.1　跟踪两条请求的有效长度、拼接顺序和每条序列的起点\n\n\nScheduleBatch 如何变成 ForwardBatch？\n伪代码 · 13.02.2　在固定版本追踪输入编号、位置和缓存地址的字段来源\n\n\n预填充和解码为何进入不同的前向路径？\n对照 · 13.02.3　标出模式判断位置及同一请求两次前向的张量形状",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>引擎架构与源码</span>"
+    ]
+  },
+  {
+    "objectID": "ch13.html#设备执行与回传",
+    "href": "ch13.html#设备执行与回传",
+    "title": "13  引擎架构与源码",
+    "section": "13.3 设备执行与回传",
+    "text": "13.3 设备执行与回传\n\nTP Worker、ModelRunner 和注意力后端各负责什么？\n图解 · 13.03.1　沿一次调用标明设备张量、元数据和模型输出的归属\n\n\n一批采样结果怎样准确发回不同客户端？\n动画 · 13.03.2　两条请求交错结束，展示批内位置与请求标识如何重新对应\n\n\n为什么设备已产出 token 而客户端仍在等待？\n实测 · 13.03.3　对齐采样结束、主机可见、反分词完成和流式发送时间",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>引擎架构与源码</span>"
+    ]
+  },
+  {
+    "objectID": "ch13.html#源码路径核验",
+    "href": "ch13.html#源码路径核验",
+    "title": "13  引擎架构与源码",
+    "section": "13.4 源码路径核验",
+    "text": "13.4 源码路径核验\n\nAgent 如何证明某条调用链在当前部署中确实执行？\n案例 · 13.04.1　给出提交号、启用条件与运行轨迹，排除同名未走分支\n\n\nSGLang 与 vLLM 在哪里完成相同的调度职责？\n对照 · 13.04.2　在两份固定版本中按输入、输出和状态变化定位等价环节\n\n\n客户端中途断开后，谁负责停止计算和释放资源？\n案例 · 13.04.3　以取消事件串起队列移除、在途执行收尾及资源计数恢复",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>引擎架构与源码</span>"
+    ]
+  },
+  {
+    "objectID": "ch14.html",
+    "href": "ch14.html",
+    "title": "14  KV 分页管理",
+    "section": "",
+    "text": "14.1 连续分配的代价\n物理页不连续，如何按正确的逻辑位置读取历史？\n可并列学习　17 异步执行与重叠",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>KV 分页管理</span>"
+    ]
+  },
+  {
+    "objectID": "ch14.html#连续分配的代价",
+    "href": "ch14.html#连续分配的代价",
+    "title": "14  KV 分页管理",
+    "section": "",
+    "text": "按最大上下文预留 KV 会浪费多少空间？\n推演 · 14.01.1　让 Agent 用同一组变长请求比较预留量、有效量和峰值\n\n\n空闲总量充足时为什么仍可能申请不到连续空间？\n动画 · 14.01.2　逐帧展示申请、释放和大块申请失败时的空闲区间\n\n\n内部碎片和外部碎片如何区分？\n对照 · 14.01.3　用相同容量的两种布局标出分配块内外无法使用的字节",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>KV 分页管理</span>"
+    ]
+  },
+  {
+    "objectID": "ch14.html#页表与位置映射",
+    "href": "ch14.html#页表与位置映射",
+    "title": "14  KV 分页管理",
+    "section": "14.2 页表与位置映射",
+    "text": "14.2 页表与位置映射\n\nKV 分页如何把连续的逻辑位置映射到离散物理页？\n图解 · 14.02.1　用乱序物理页同时标出页号、页内偏移及跨页相邻位置\n\n\n新增一个 token 跨过页边界时需要更新哪些状态？\n动画 · 14.02.2　展示尾页填满、领取新页、补写映射和首次写入的先后关系\n\n\n分页注意力内核怎样取到正确的历史数据？\n伪代码 · 14.02.3　以相同输入对齐分页与连续读取结果，覆盖未满尾页",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>KV 分页管理</span>"
+    ]
+  },
+  {
+    "objectID": "ch14.html#请求槽与物理池",
+    "href": "ch14.html#请求槽与物理池",
+    "title": "14  KV 分页管理",
+    "section": "14.3 请求槽与物理池",
+    "text": "14.3 请求槽与物理池\n\n请求槽、token 槽和 KV 张量分别保存什么？\n图解 · 14.03.1　区分请求标识、索引表和每层物理存储，注明索引单位\n\n\n分配器怎样为同一批请求预留增量空间？\n伪代码 · 14.03.2　覆盖尾页可复用、需要新页和申请失败三条路径\n\n\n请求完成后为什么显存占用可能不下降？\n实测 · 14.03.3　对比活跃槽、可回收页、空闲页与设备预留量的变化",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>KV 分页管理</span>"
+    ]
+  },
+  {
+    "objectID": "ch14.html#共享页与写入隔离",
+    "href": "ch14.html#共享页与写入隔离",
+    "title": "14  KV 分页管理",
+    "section": "14.4 共享页与写入隔离",
+    "text": "14.4 共享页与写入隔离\n\n两个请求共享一页历史时谁有权释放它？\n动画 · 14.04.1　跟踪两个请求相继结束时的引用变化和可回收时点\n\n\n分支要在共享尾页上继续写入怎么办？\n对照 · 14.04.2　对比写时复制与仅共享完整页，验证两个分支互不污染\n\n\n页大小如何影响有效容量和访问效率？\n实测 · 14.04.3　固定长度分布和后端，比较尾页浪费、页表大小与解码耗时",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>KV 分页管理</span>"
+    ]
+  },
+  {
+    "objectID": "ch14.html#显存预算与容量边界",
+    "href": "ch14.html#显存预算与容量边界",
+    "title": "14  KV 分页管理",
+    "section": "14.5 显存预算与容量边界",
+    "text": "14.5 显存预算与容量边界\n\n权重加载后剩余显存为什么不能全部划给 KV？\n图解 · 14.05.1　拆出工作区、图捕获、通信缓冲及运行峰值，避免重复计费\n\n\n上下文上限与可同时运行的请求数是什么关系？\n推演 · 14.05.2　由 Agent 按有效长度分布估算容量并注明共享和复制假设\n\n\n怎样确认并发瓶颈来自 KV 池还是请求槽？\n案例 · 14.05.3　分别只改变一种上限，核对拒绝原因与两类资源的水位\n跨章对照　07 预填充与解码　容量与物理页的差距\n跨章对照　26 混合模型状态　分页和递推状态",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>KV 分页管理</span>"
+    ]
+  },
+  {
+    "objectID": "ch15.html",
+    "href": "ch15.html",
+    "title": "15  前缀与分层缓存",
+    "section": "",
+    "text": "15.1 可复用前缀\n什么时候恢复前缀反而比本地重算慢？",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>前缀与分层缓存</span>"
+    ]
+  },
+  {
+    "objectID": "ch15.html#可复用前缀",
+    "href": "ch15.html#可复用前缀",
+    "title": "15  前缀与分层缓存",
+    "section": "",
+    "text": "哪部分历史可以在两次请求之间安全复用？\n对照 · 15.01.1　用相同后缀、不同前文的反例解释为何只匹配公共起始段\n\n\n看起来相同的提示为什么未必命中？\n案例 · 15.01.2　定位模板或特殊符号导致的首个不同 token，并报告位置\n\n\n缓存已经命中全部输入，为何仍可能执行前向？\n图解 · 15.01.3　区分可用 KV、末位分数与整页对齐造成的实际计算边界",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>前缀与分层缓存</span>"
+    ]
+  },
+  {
+    "objectID": "ch15.html#radixattention-的树结构",
+    "href": "ch15.html#radixattention-的树结构",
+    "title": "15  前缀与分层缓存",
+    "section": "15.2 RadixAttention 的树结构",
+    "text": "15.2 RadixAttention 的树结构\n\n压缩基数树如何寻找最长公共前缀？\n动画 · 15.02.1　沿两条共享路径显示逐段匹配和首次失配的位置\n\n\n新请求从已有节点中间分叉时如何插入？\n伪代码 · 15.02.2　展示边拆分前后的路径、槽位及两条分支的归属\n\n\n树上的节点如何保护正在使用的物理页？\n图解 · 15.02.3　在请求进入和结束时分别标出受保护路径与可淘汰叶子",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>前缀与分层缓存</span>"
+    ]
+  },
+  {
+    "objectID": "ch15.html#淘汰与隔离",
+    "href": "ch15.html#淘汰与隔离",
+    "title": "15  前缀与分层缓存",
+    "section": "15.3 淘汰与隔离",
+    "text": "15.3 淘汰与隔离\n\nLRU 与 LFU 在什么流量下会留下不同前缀？\n推演 · 15.03.1　用同一访问序列回放两种策略，比较被逐出节点与后续命中\n\n\n会话软保护如何影响多轮调用？\n案例 · 15.03.2　复现工具等待期间的缓存竞争并指出仍可被回收的条件\n\n\n为什么相同 token 序列也要隔离缓存？\n对照 · 15.03.3　核查模型版本、适配器、媒体内容与租户边界的隔离测试",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>前缀与分层缓存</span>"
+    ]
+  },
+  {
+    "objectID": "ch15.html#hicache-分层读写",
+    "href": "ch15.html#hicache-分层读写",
+    "title": "15  前缀与分层缓存",
+    "section": "15.4 HiCache 分层读写",
+    "text": "15.4 HiCache 分层读写\n\n一次缓存命中可能发生在哪一层？\n图解 · 15.04.1　区分设备直读、主机回搬和远端拉取的数据路径及等待点\n\n\n主动下写和淘汰时回写各会阻塞什么？\n动画 · 15.04.2　比较同一热点迁移过程中的写入次数、链路占用和等待段\n\n\n怎样让预取与排队或计算重叠？\n实测 · 15.04.3　扫描预取提前量，记录有效预取、未用数据和暴露在外的等待",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>前缀与分层缓存</span>"
+    ]
+  },
+  {
+    "objectID": "ch15.html#缓存收益的验证",
+    "href": "ch15.html#缓存收益的验证",
+    "title": "15  前缀与分层缓存",
+    "section": "15.5 缓存收益的验证",
+    "text": "15.5 缓存收益的验证\n\n请求命中率高为何节省的计算可能很少？\n对照 · 15.05.1　并列请求命中比例、命中 token 比例和实际未缓存长度\n\n\n怎样判断恢复远端 KV 是否划算？\n实测 · 15.05.2　固定前缀长度分别测量恢复与重算的首字延迟，计入传输排队\n\n\n怎样评估前缀亲和路由的实际收益？\n案例 · 15.05.3　让 Agent 回放热点流量，比较排队代价、命中收益和尾延迟\n跨章对照　30 网关与路由　命中收益与排队代价",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>前缀与分层缓存</span>"
+    ]
+  },
+  {
+    "objectID": "ch16.html",
+    "href": "ch16.html",
+    "title": "16  连续批处理",
+    "section": "",
+    "text": "16.1 批处理的演进\n怎样让长输入和正在生成的请求共享设备？",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>连续批处理</span>"
+    ]
+  },
+  {
+    "objectID": "ch16.html#批处理的演进",
+    "href": "ch16.html#批处理的演进",
+    "title": "16  连续批处理",
+    "section": "",
+    "text": "静态批次为何拖累短请求？\n动画 · 16.01.1　在同一到达序列上标出短请求结束与下一批准入的时间差\n\n\n动态凑批的等待窗口该如何选择？\n实测 · 16.01.2　在低负载与高负载下分别比较首字延迟和有效批大小\n\n\n连续批处理怎样在每轮补位？\n动画 · 16.01.3　逐轮展示结束、移除和补入，区分活跃请求数与本轮 token 数",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>连续批处理</span>"
+    ]
+  },
+  {
+    "objectID": "ch16.html#准入与预算",
+    "href": "ch16.html#准入与预算",
+    "title": "16  连续批处理",
+    "section": "16.2 准入与预算",
+    "text": "16.2 准入与预算\n\n调度器每轮要同时检查哪些资源？\n伪代码 · 16.02.1　给出序列槽、输入预算和可分配缓存三种独立拒绝原因\n\n\n输出长度未知时该留多少增长空间？\n推演 · 16.02.2　让 Agent 回放短答与长答分布，比较保守预留和回退频率\n\n\n空间不足时如何保证被撤回的请求仍可继续？\n案例 · 16.02.3　标出保留状态、重算起点与重复计算量，检查输出连续性",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>连续批处理</span>"
+    ]
+  },
+  {
+    "objectID": "ch16.html#排队与公平性",
+    "href": "ch16.html#排队与公平性",
+    "title": "16  连续批处理",
+    "section": "16.3 排队与公平性",
+    "text": "16.3 排队与公平性\n\n先到先服务何时产生队首阻塞？\n动画 · 16.03.1　用长短混合输入显示队首预算不足如何影响后续请求\n\n\n最长前缀优先和最短剩余预填充优先会选谁？\n对照 · 16.03.2　构造两种排序结果相反的队列并展示实际新增计算量\n\n\n如何避免长请求或低优先级请求一直排队？\n实测 · 16.03.3　按请求类别统计最长等待和完成率，验证等待老化策略",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>连续批处理</span>"
+    ]
+  },
+  {
+    "objectID": "ch16.html#分块预填充",
+    "href": "ch16.html#分块预填充",
+    "title": "16  连续批处理",
+    "section": "16.4 分块预填充",
+    "text": "16.4 分块预填充\n\n长输入为何使其他用户的生成周期性停顿？\n案例 · 16.04.1　将解码间隔尖峰与长输入插入及设备占用时间对齐\n\n\nChunked Prefill 如何在分块后保持正确位置？\n动画 · 16.04.2　标出历史可见范围、块内掩码和连续位置编号，核对最终输出\n\n\n混合批次怎样同时执行预填充块与解码？\n图解 · 16.04.3　标出两类查询的长度、写入槽位及各自可见的历史范围",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>连续批处理</span>"
+    ]
+  },
+  {
+    "objectID": "ch16.html#调度实验与决策",
+    "href": "ch16.html#调度实验与决策",
+    "title": "16  连续批处理",
+    "section": "16.5 调度实验与决策",
+    "text": "16.5 调度实验与决策\n\n分块越小，解码一定越流畅吗？\n实测 · 16.05.1　只扫分块大小，比较轮次数、首字延迟和生成间隔分布\n\n\n并发上限提高后，哪类请求先违反服务目标？\n实测 · 16.05.2　固定到达轨迹，按长度分组绘制达标率与吞吐曲线\n\n\n如何让 Agent 在多种策略间选出可上线的配置？\n案例 · 16.05.3　业务方给出延迟红线，Agent 提交满足约束的候选与复测证据\n跨章对照　24 PD 分离与传输　分块与分离的适用负载",
+    "crumbs": [
+      "第 4 篇　推理引擎与调度",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>连续批处理</span>"
+    ]
+  },
+  {
+    "objectID": "ch17.html",
+    "href": "ch17.html",
+    "title": "17  异步执行与重叠",
+    "section": "",
+    "text": "17.1 主机侧开销\n哪些 CPU 工作能与设备计算重叠？\n可并列学习　14 KV 分页管理",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>异步执行与重叠</span>"
+    ]
+  },
+  {
+    "objectID": "ch17.html#主机侧开销",
+    "href": "ch17.html#主机侧开销",
+    "title": "17  异步执行与重叠",
+    "section": "",
+    "text": "设备内核之间的空白是否一定由 CPU 导致？\n案例 · 17.01.1　关联主机发射、设备依赖和数据到达，排除至少一种竞争解释\n\n\n大量小内核为何可能受发射速度限制？\n实测 · 17.01.2　预热后分别测量主机提交间隔与设备执行时长，避免逐次同步\n\n\n分词和 Python 调度为何可能互相干扰？\n对照 · 17.01.3　对比线程与进程组织，拆出排队、执行及跨进程传输开销",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>异步执行与重叠</span>"
+    ]
+  },
+  {
+    "objectID": "ch17.html#流与异步拷贝",
+    "href": "ch17.html#流与异步拷贝",
+    "title": "17  异步执行与重叠",
+    "section": "17.2 流与异步拷贝",
+    "text": "17.2 流与异步拷贝\n\n多个流如何表达真正的数据依赖？\n动画 · 17.02.1　用事件连接生产者与消费者，标出可重叠区间和必需等待\n\n\n标记非阻塞拷贝后为什么时间线上仍然串行？\n实测 · 17.02.2　逐项核对内存类型、流归属和复制引擎并发能力\n\n\n锁页中转和设备直接访问主机内存如何选择？\n对照 · 17.02.3　固定访问次数与数据块大小，比较链路字节和端到端等待",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>异步执行与重叠</span>"
+    ]
+  },
+  {
+    "objectID": "ch17.html#调度与设备流水",
+    "href": "ch17.html#调度与设备流水",
+    "title": "17  异步执行与重叠",
+    "section": "17.3 调度与设备流水",
+    "text": "17.3 调度与设备流水\n\n上一轮还在计算时能提前准备下一批的哪些信息？\n图解 · 17.03.1　将元数据准备与依赖新 token 的操作分开标注\n\n\n异步采样如何避免过早读取设备结果？\n伪代码 · 17.03.2　明确结果缓冲、完成事件和最晚消费点，覆盖提前结束请求\n\n\n重叠调度会让哪些工作白做？\n案例 · 17.03.3　追踪取消或提前终止后的预排工作，核对额外计算与回收",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>异步执行与重叠</span>"
+    ]
+  },
+  {
+    "objectID": "ch17.html#numa-与主机调优",
+    "href": "ch17.html#numa-与主机调优",
+    "title": "17  异步执行与重叠",
+    "section": "17.4 NUMA 与主机调优",
+    "text": "17.4 NUMA 与主机调优\n\n绑核后为什么主机读写仍可能跨插槽？\n图解 · 17.04.1　关联线程、内存页实际归属和设备拓扑，区分策略与事实\n\n\n如何判断主机瓶颈来自分词还是数据拷贝？\n实测 · 17.04.2　保持设备输入一致，独立改变分词或供数路径并核对空闲间隙\n\n\n怎样给 Agent 划定主机调优的操作边界？\n案例 · 17.04.3　先交付只读诊断和可逆实验方案，列明共享节点的停止条件",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>异步执行与重叠</span>"
+    ]
+  },
+  {
+    "objectID": "ch18.html",
+    "href": "ch18.html",
+    "title": "18  计算图与融合",
+    "section": "",
+    "text": "18.1 编译与回放的区别\n减少内核发射和减少中间读写分别靠什么？\n可并列学习　19 低精度量化",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>计算图与融合</span>"
+    ]
+  },
+  {
+    "objectID": "ch18.html#编译与回放的区别",
+    "href": "ch18.html#编译与回放的区别",
+    "title": "18  计算图与融合",
+    "section": "",
+    "text": "逐算子执行的固定开销在哪里？\n图解 · 18.01.1　按时间顺序分开框架调度、内核发射和设备执行\n\n\n图编译与 CUDA Graph 各自减少哪种成本？\n对照 · 18.01.2　对比内核数量、主机调用次数和中间张量读写变化\n\n\n怎样证实速度变化来自编译还是回放？\n实测 · 18.01.3　在支持的组合下分离两项开关，列出无法独立比较的条件",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>计算图与融合</span>"
+    ]
+  },
+  {
+    "objectID": "ch18.html#cuda-graph-捕获与回放",
+    "href": "ch18.html#cuda-graph-捕获与回放",
+    "title": "18  计算图与融合",
+    "section": "18.2 CUDA Graph 捕获与回放",
+    "text": "18.2 CUDA Graph 捕获与回放\n\n一次设备图捕获究竟记录了什么？\n动画 · 18.02.1　展示操作依赖与缓冲地址，区分固定执行结构和可更新输入\n\n\n如何在地址稳定的条件下服务不同请求？\n伪代码 · 18.02.2　覆盖原地填充、回放完成和缓冲复用，检查相邻请求隔离\n\n\n为何扩充捕获范围后可用 KV 空间减少？\n实测 · 18.02.3　逐档记录图池占用、工作区峰值及初始化后的可用缓存容量",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>计算图与融合</span>"
+    ]
+  },
+  {
+    "objectID": "ch18.html#动态形状与分段执行",
+    "href": "ch18.html#动态形状与分段执行",
+    "title": "18  计算图与融合",
+    "section": "18.3 动态形状与分段执行",
+    "text": "18.3 动态形状与分段执行\n\n运行批大小处在两个捕获档位之间时如何处理？\n动画 · 18.03.1　显示补齐行数、有效行掩码及结果裁剪，核对输出条数\n\n\n哪些动态操作可能迫使执行路径离开整图回放？\n案例 · 18.03.2　给出一次未命中的真实触发条件、回落路径与额外耗时\n\n\n分段图与可中断图分别怎样处理动态部分？\n对照 · 18.03.3　按固定框架版本标明边界、主机介入点和新增同步",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>计算图与融合</span>"
+    ]
+  },
+  {
+    "objectID": "ch18.html#编译器与形状特化",
+    "href": "ch18.html#编译器与形状特化",
+    "title": "18  计算图与融合",
+    "section": "18.4 编译器与形状特化",
+    "text": "18.4 编译器与形状特化\n\ntorch.compile 如何把一段模型代码交给生成后端？\n图解 · 18.04.1　沿示例标出捕获、守卫条件、图中断和后端生成的职责\n\n\nJIT 与提前编译各把成本放到了哪里？\n对照 · 18.04.2　比较冷启动、首次新形状及稳定运行的耗时与可复用产物\n\n\n自动调优怎样选择合适的内核变体？\n实测 · 18.04.3　留存形状键、候选测量和缓存命中，区分搜索时间与执行时间",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>计算图与融合</span>"
+    ]
+  },
+  {
+    "objectID": "ch18.html#融合与收益边界",
+    "href": "ch18.html#融合与收益边界",
+    "title": "18  计算图与融合",
+    "section": "18.5 融合与收益边界",
+    "text": "18.5 融合与收益边界\n\n残差加法与 RMSNorm 融合能省掉哪些读写？\n图解 · 18.05.1　沿张量生命周期标记被消除的中间量与仍需保留的残差\n\n\nQKV 合并投影和量化融合为何采用不同方式？\n伪代码 · 18.05.2　分别展示合并矩阵与写回前变换，校验维度和缩放顺序\n\n\n融合后内核变少为什么仍可能变慢？\n案例 · 18.05.3　核对寄存器压力、溢出和实际带宽，关联到端到端变化\n跨章对照　34 Profiling 定位　图命中与 CPU 发射间隙",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>计算图与融合</span>"
+    ]
+  },
+  {
+    "objectID": "ch19.html",
+    "href": "ch19.html",
+    "title": "19  低精度量化",
+    "section": "",
+    "text": "19.1 数值格式与误差\n低比特权重为什么可能只省显存却没有提速？\n可并列学习　18 计算图与融合、20 投机解码",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>低精度量化</span>"
+    ]
+  },
+  {
+    "objectID": "ch19.html#数值格式与误差",
+    "href": "ch19.html#数值格式与误差",
+    "title": "19  低精度量化",
+    "section": "",
+    "text": "同为十六位，FP16 与 BF16 为什么会出现不同误差？\n推演 · 19.01.1　用程序比较极小值、大幅值和相邻数的舍入与溢出\n\n\n两种 FP8 格式如何取舍范围和精度？\n对照 · 19.01.2　在同一组激活上展示指数与尾数变化带来的误差分布\n\n\nMXFP4 和 NVFP4 为什么不能仅按每元素四位估算？\n图解 · 19.01.3　依据各自格式标明分块、缩放元数据与实际存储开销",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>低精度量化</span>"
+    ]
+  },
+  {
+    "objectID": "ch19.html#量化与缩放粒度",
+    "href": "ch19.html#量化与缩放粒度",
+    "title": "19  低精度量化",
+    "section": "19.2 量化与缩放粒度",
+    "text": "19.2 量化与缩放粒度\n\n整数映射中的尺度和零点如何共同决定可表示范围？\n动画 · 19.02.1　移动数轴显示对称与非对称映射下的截断和舍入误差\n\n\n逐张量、逐通道、逐组和逐 token 缩放分别沿哪一维？\n图解 · 19.02.2　在同一组权重与激活上标注尺度张量形状及广播方向\n\n\n静态校准与动态缩放各在什么输入上容易失效？\n实测 · 19.02.3　改变输入分布，比较饱和比例、误差和实时统计成本",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>低精度量化</span>"
+    ]
+  },
+  {
+    "objectID": "ch19.html#权重与激活量化",
+    "href": "ch19.html#权重与激活量化",
+    "title": "19  低精度量化",
+    "section": "19.3 权重与激活量化",
+    "text": "19.3 权重与激活量化\n\nGPTQ 和 AWQ 如何利用校准样本？\n对照 · 19.03.1　区分逐步误差补偿和重要通道缩放，注明校准分布\n\n\nSmoothQuant 如何把激活异常值带来的难度转给权重？\n推演 · 19.03.2　由 Agent 数值验证变换前等价性及量化后误差变化\n\n\nW4A16、W4A8 和 W8A8 应该怎样选？\n案例 · 19.03.3　按设备支持、真实累加路径、批大小和质量目标筛选候选",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>低精度量化</span>"
+    ]
+  },
+  {
+    "objectID": "ch19.html#低精度-kv-与内核",
+    "href": "ch19.html#低精度-kv-与内核",
+    "title": "19  低精度量化",
+    "section": "19.4 低精度 KV 与内核",
+    "text": "19.4 低精度 KV 与内核\n\n权重量化与 KV 量化各自影响哪一段数据流？\n图解 · 19.04.1　分别追踪权重载入和历史状态读写，标明独立精度开关\n\n\n低精度 KV 的容量收益如何随上下文变化？\n实测 · 19.04.2　固定注意力布局，比较可用格式的实际页字节与可容纳长度\n\n\n为什么某些反量化路径会吞掉节省的带宽？\n动画 · 19.04.3　对比融合读取与先展开再读取，标明临时张量的额外往返",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>低精度量化</span>"
+    ]
+  },
+  {
+    "objectID": "ch19.html#量化回归与上线取舍",
+    "href": "ch19.html#量化回归与上线取舍",
+    "title": "19  低精度量化",
+    "section": "19.5 量化回归与上线取舍",
+    "text": "19.5 量化回归与上线取舍\n\n如何找到低精度误差最先放大的层？\n实测 · 19.05.1　固定历史输入，由 Agent 对齐层输出并定位首个异常偏差\n\n\n如何发现短样例通过但长上下文失真的情况？\n案例 · 19.05.2　按长度和任务切片比较检索、约束输出与候选分布\n\n\n更高并发是否值得承担精度变化？\n案例 · 19.05.3　先用业务指定的质量下限筛选，再比较达标吞吐和单位成本",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>低精度量化</span>"
+    ]
+  },
+  {
+    "objectID": "ch20.html",
+    "href": "ch20.html",
+    "title": "20  投机解码",
+    "section": "",
+    "text": "20.1 串行依赖与候选生成\n每轮多提交几枚 token，能否抵消起草和验证成本？\n可并列学习　19 低精度量化",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>20</span>  <span class='chapter-title'>投机解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch20.html#串行依赖与候选生成",
+    "href": "ch20.html#串行依赖与候选生成",
+    "title": "20  投机解码",
+    "section": "",
+    "text": "为什么一个普通解码步通常只提交一枚新 token？\n图解 · 20.01.1　沿输入依赖与权重读取路径标出无法提前知道的位置\n\n\n草稿模型如何帮助目标模型并行验证？\n动画 · 20.01.2　逐步展示起草、目标前向、接受前缀和下一轮起点\n\n\n哪些任务适合用 N-gram 而无需独立草稿权重？\n对照 · 20.01.3　在重复文本与自由生成两类负载比较提议覆盖率和成本",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>20</span>  <span class='chapter-title'>投机解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch20.html#草稿模型的选择",
+    "href": "ch20.html#草稿模型的选择",
+    "title": "20  投机解码",
+    "section": "20.2 草稿模型的选择",
+    "text": "20.2 草稿模型的选择\n\n独立草稿模型与目标模型要满足哪些兼容条件？\n案例 · 20.02.1　核对词表、特殊符号、分词边界及不兼容时的处理策略\n\n\nMedusa 与 MTP 分别如何产生多步候选？\n图解 · 20.02.2　画出预测头读取的特征及候选位置之间的依赖关系\n\n\nEAGLE 系列如何改变候选树与特征来源？\n对照 · 20.02.3　依据各代论文区分特征起草、动态分支和多层特征融合",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>20</span>  <span class='chapter-title'>投机解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch20.html#块式与共享权重路径",
+    "href": "ch20.html#块式与共享权重路径",
+    "title": "20  投机解码",
+    "section": "20.3 块式与共享权重路径",
+    "text": "20.3 块式与共享权重路径\n\nDFlash 的线性候选块如何参与验证？\n动画 · 20.03.1　标明草稿窗口、目标验证行与最终可提交前缀\n\n\nUNO 怎样复用目标网络生成草稿？\n图解 · 20.03.2　区分适配器参与的草稿位置与使用基础权重的验证阶段\n\n\n增加草稿规模会占用哪些额外资源？\n实测 · 20.03.3　拆分权重、草稿 KV 和验证临时空间，报告可运行请求数",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>20</span>  <span class='chapter-title'>投机解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch20.html#验证与正确性",
+    "href": "ch20.html#验证与正确性",
+    "title": "20  投机解码",
+    "section": "20.4 验证与正确性",
+    "text": "20.4 验证与正确性\n\n贪心验证遇到首个不一致位置时发生什么？\n伪代码 · 20.04.1　覆盖零接受、部分接受和全接受，校验提交序列与停止条件\n\n\n随机解码为何不能只判断候选是否等于最大概率项？\n推演 · 20.04.2　用小词表程序验证拒绝重采样后的频率与目标分布一致\n\n\n树状验证如何避免旁支信息泄漏？\n图解 · 20.04.3　标出每行可见祖先和不可见兄弟节点，对齐独立路径结果",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>20</span>  <span class='chapter-title'>投机解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch20.html#状态提交与回收",
+    "href": "ch20.html#状态提交与回收",
+    "title": "20  投机解码",
+    "section": "20.5 状态提交与回收",
+    "text": "20.5 状态提交与回收\n\n目标模型接受一部分候选后哪些 KV 还能用？\n动画 · 20.05.1　分别标记保留路径、待补算位置和必须释放的旁支\n\n\n草稿状态与目标状态怎样重新对齐？\n伪代码 · 20.05.2　追踪首次拒绝后的修正 token、两侧长度和下一轮输入\n\n\n批内不同请求接受长度不同时如何避免串扰？\n案例 · 20.05.3　对照并发请求各自的提交边界、停止条件和页引用变化",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>20</span>  <span class='chapter-title'>投机解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch20.html#投机收益与自适应",
+    "href": "ch20.html#投机收益与自适应",
+    "title": "20  投机解码",
+    "section": "20.6 投机收益与自适应",
+    "text": "20.6 投机收益与自适应\n\n接受率更高为何未必每秒生成更多 token？\n实测 · 20.06.1　分别记录提议量、接受量、实际提交量与完整轮次时间\n\n\n怎样根据近期收益调整草稿深度？\n推演 · 20.06.2　用负载切换轨迹比较固定与动态窗口，计入调节滞后\n\n\n高并发时何时应该关闭投机解码？\n案例 · 20.06.3　让 Agent 扫描交叉点并比较同质量目标下的尾延迟与成本\n跨章对照　33 压测与实验设计　接受长度与有效吞吐",
+    "crumbs": [
+      "第 5 篇　推理加速技术",
+      "<span class='chapter-number'>20</span>  <span class='chapter-title'>投机解码</span>"
+    ]
+  },
+  {
+    "objectID": "ch21.html",
+    "href": "ch21.html",
+    "title": "21  互联与集合通信",
+    "section": "",
+    "text": "21.1 单机设备互联\n一次集合通信的耗时里有多少在等待其他卡？",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>互联与集合通信</span>"
+    ]
+  },
+  {
+    "objectID": "ch21.html#单机设备互联",
+    "href": "ch21.html#单机设备互联",
+    "title": "21  互联与集合通信",
+    "section": "",
+    "text": "两块加速卡之间的数据实际经过哪些链路？\n图解 · 21.01.1　把 PCIe 交换芯片、根端口及高速直连映射到真实设备编号\n\n\n支持点对点访问是否就能得到相同带宽？\n实测 · 21.01.2　对照同交换芯片和跨插槽设备对，分别报告单向与双向吞吐\n\n\n如何确认一次设备复制是否绕行了主机？\n案例 · 21.01.3　关联复制轨迹、主机内存流量与拓扑，注明证据不能覆盖的环节",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>互联与集合通信</span>"
+    ]
+  },
+  {
+    "objectID": "ch21.html#跨机数据路径",
+    "href": "ch21.html#跨机数据路径",
+    "title": "21  互联与集合通信",
+    "section": "21.2 跨机数据路径",
+    "text": "21.2 跨机数据路径\n\n以太网、InfiniBand 与 RoCE 分别处在哪个层次？\n对照 · 21.02.1　区分网络承载、传输语义与 RDMA 能力，给出各自数据路径\n\n\n网卡如何直接读写设备内存？\n动画 · 21.02.2　串起内存注册、工作请求、数据搬运与完成通知的次序\n\n\n多块网卡为何没有带来等比例吞吐？\n实测 · 21.02.3　按端口核对实际分流、设备亲和及共享上行瓶颈",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>互联与集合通信</span>"
+    ]
+  },
+  {
+    "objectID": "ch21.html#集合通信原语",
+    "href": "ch21.html#集合通信原语",
+    "title": "21  互联与集合通信",
+    "section": "21.3 集合通信原语",
+    "text": "21.3 集合通信原语\n\n广播、归约和全归约完成后谁持有结果？\n动画 · 21.03.1　用四个参与者展示每轮输入、输出和结果持有者\n\n\nAllGather 与 ReduceScatter 怎样组合成 AllReduce？\n图解 · 21.03.2　跟踪同一分片经历归约和分发的全路径并核对最终布局\n\n\n何时需要 All-to-All 而非逐对发送？\n对照 · 21.03.3　给出源到目标的数据量矩阵，区分全组交换与流水邻接传输",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>互联与集合通信</span>"
+    ]
+  },
+  {
+    "objectID": "ch21.html#通信耗时与等待",
+    "href": "ch21.html#通信耗时与等待",
+    "title": "21  互联与集合通信",
+    "section": "21.4 通信耗时与等待",
+    "text": "21.4 通信耗时与等待\n\nAllReduce 耗时变长是否源于各 rank 到达时间偏差？\n案例 · 21.04.1　对齐同一轮的各卡时间线，区分前序等待和真实传输的证据\n\n\n如何避免把不同机器的时钟偏差当成等待？\n实测 · 21.04.2　校准时基并记录残余误差，用同一通信序号交叉验证\n\n\n怎样验证慢卡的前序计算是否影响整组完成时间？\n推演 · 21.04.3　让 Agent 对齐输入形状与链路条件，设计只改变到达偏差的对照",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>互联与集合通信</span>"
+    ]
+  },
+  {
+    "objectID": "ch21.html#算法与有效带宽",
+    "href": "ch21.html#算法与有效带宽",
+    "title": "21  互联与集合通信",
+    "section": "21.5 算法与有效带宽",
+    "text": "21.5 算法与有效带宽\n\n环形、树形与分层归约如何取舍？\n动画 · 21.05.1　逐轮标记各链路消息与跨机次数，指出启动延迟的影响\n\n\n算法带宽和总线带宽为何不能直接混用？\n图解 · 21.05.2　明确消息字节口径、集合操作及换算假设，区分物理端口读数\n\n\n怎样从微基准判断通信优化是否值得投入？\n实测 · 21.05.3　匹配业务消息大小和通信组，比较实测带宽与关键路径暴露时间\n跨章对照　35 性能案例分析　到达偏差与链路性能",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>互联与集合通信</span>"
+    ]
+  },
+  {
+    "objectID": "ch22.html",
+    "href": "ch22.html",
+    "title": "22  并行切分策略",
+    "section": "",
+    "text": "22.1 并行切分的坐标系\n切请求、切权重、切层和切历史各要交换什么？",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>并行切分策略</span>"
+    ]
+  },
+  {
+    "objectID": "ch22.html#并行切分的坐标系",
+    "href": "ch22.html#并行切分的坐标系",
+    "title": "22  并行切分策略",
+    "section": "",
+    "text": "数据并行为什么不能直接解决单副本权重放不下的问题？\n图解 · 22.01.1　标出两副本分别持有的完整权重、请求及独立缓存\n\n\n全局 rank、局部编号和通信组如何对应？\n推演 · 22.01.2　由 Agent 输出两节点混合并行分组表并验证组成员与设备映射\n\n\n增加设备数量为何可能使单请求变慢？\n案例 · 22.01.3　按固定请求拆出局部矩阵形状变化与每层新增通信代价",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>并行切分策略</span>"
+    ]
+  },
+  {
+    "objectID": "ch22.html#张量并行",
+    "href": "ch22.html#张量并行",
+    "title": "22  并行切分策略",
+    "section": "22.2 张量并行",
+    "text": "22.2 张量并行\n\n列并行线性层如何把输出通道分到多张卡？\n动画 · 22.02.1　注明权重矩阵约定，沿输出轴拼接各卡结果并核对未切分输出\n\n\n行并行为什么常常需要归约？\n图解 · 22.02.2　展示每卡局部内积与合并位置，检查偏置只加入一次\n\n\n前馈层两次线性投影为什么适合采用互补切分？\n伪代码 · 22.02.3　标出中间激活可留在本地的条件与必要的跨卡通信位置",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>并行切分策略</span>"
+    ]
+  },
+  {
+    "objectID": "ch22.html#注意力头与缓存布局",
+    "href": "ch22.html#注意力头与缓存布局",
+    "title": "22  并行切分策略",
+    "section": "22.3 注意力头与缓存布局",
+    "text": "22.3 注意力头与缓存布局\n\n注意力层如何在各卡完成 QKV 投影与输出合并？\n图解 · 22.03.1　跟踪头维、本地注意力结果和输出投影的归约步骤\n\n\n当 KV 头数比张量并行度还小时怎么办？\n推演 · 22.03.2　比较分片与复制方案，用配置推断各卡实际持有的头数和字节\n\n\nDPA 与普通数据并行的边界有何差异？\n对照 · 22.03.3　画出注意力与前馈层之间请求布局变化及重组成本",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>并行切分策略</span>"
+    ]
+  },
+  {
+    "objectID": "ch22.html#流水线并行",
+    "href": "ch22.html#流水线并行",
+    "title": "22  并行切分策略",
+    "section": "22.4 流水线并行",
+    "text": "22.4 流水线并行\n\n按层切分模型需要在阶段之间传递什么？\n图解 · 22.04.1　标明阶段边界的激活、控制信息与各自保留的层内缓存\n\n\n微批数量如何改变流水线空泡？\n动画 · 22.04.2　保持总工作量一致，逐格标出填充、稳态和排空区间\n\n\n层数相同为什么仍可能发生阶段失衡？\n实测 · 22.04.3　按阶段拆解嵌入、专家层和输出层耗时，比较最慢阶段",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>并行切分策略</span>"
+    ]
+  },
+  {
+    "objectID": "ch22.html#序列与上下文并行",
+    "href": "ch22.html#序列与上下文并行",
+    "title": "22  并行切分策略",
+    "section": "22.5 序列与上下文并行",
+    "text": "22.5 序列与上下文并行\n\nSP 和 CP 都切序列，为什么通信模式不同？\n对照 · 22.05.1　明确各自切分的算子范围、激活归属和历史访问需求\n\n\n预填充如何让各卡均衡承担因果注意力计算？\n动画 · 22.05.2　比较连续与交错位置分配的可见历史量，标出交换边界\n\n\n解码分片后如何合并各卡的局部注意力结果？\n伪代码 · 22.05.3　用局部归一化统计加权合并，数值对照完整历史的计算结果",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>并行切分策略</span>"
+    ]
+  },
+  {
+    "objectID": "ch22.html#混合并行配置",
+    "href": "ch22.html#混合并行配置",
+    "title": "22  并行切分策略",
+    "section": "22.6 混合并行配置",
+    "text": "22.6 混合并行配置\n\n怎样从设备拓扑和容量限制筛选可行的切分组合？\n推演 · 22.06.1　让 Agent 列出权重、KV 和工作区约束，剔除不可行组合\n\n\n高频通信组应该落在哪些设备上？\n案例 · 22.06.2　将各组消息量和轮次映射到实际链路，比较两种放置的差异\n\n\n从单机扩到多机后如何评价扩展效率？\n实测 · 22.06.3　分别固定总负载和单卡负载，对比吞吐、延迟及每卡成本",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>并行切分策略</span>"
+    ]
+  },
+  {
+    "objectID": "ch23.html",
+    "href": "ch23.html",
+    "title": "23  MoE 专家并行",
+    "section": "",
+    "text": "23.1 门控与专家选择\n为什么最忙的专家可能决定整层耗时？\n可并列学习　24 PD 分离与传输",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>MoE 专家并行</span>"
+    ]
+  },
+  {
+    "objectID": "ch23.html#门控与专家选择",
+    "href": "ch23.html#门控与专家选择",
+    "title": "23  MoE 专家并行",
+    "section": "",
+    "text": "总参数量和激活参数量为何决定不同的资源需求？\n图解 · 23.01.1　区分需驻留的专家权重与单个 token 实际执行的专家路径\n\n\n路由器如何为不同 token 选择多个专家？\n动画 · 23.01.2　展示分数、入选专家编号和组合权重，明确归一化规则\n\n\n共享专家与路由专家怎样共同产生输出？\n伪代码 · 23.01.3　标出公共分支、加权结果与最终合并位置，检查重复计入",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>MoE 专家并行</span>"
+    ]
+  },
+  {
+    "objectID": "ch23.html#专家并行与数据交换",
+    "href": "ch23.html#专家并行与数据交换",
+    "title": "23  MoE 专家并行",
+    "section": "23.2 专家并行与数据交换",
+    "text": "23.2 专家并行与数据交换\n\nEP 如何决定每个专家的设备归属？\n图解 · 23.02.1　从专家编号映射到目标 rank，分开本地命中与远端分发\n\n\nDispatch 怎样把散乱的 token 送到正确专家？\n动画 · 23.02.2　依次展示复制、按目标打包、跨卡交换与专家内重排\n\n\nCombine 如何恢复原始顺序并合并多个贡献？\n伪代码 · 23.02.3　用逆映射和路由权重重建输出，与单卡参考逐位置对照",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>MoE 专家并行</span>"
+    ]
+  },
+  {
+    "objectID": "ch23.html#不规则矩阵计算",
+    "href": "ch23.html#不规则矩阵计算",
+    "title": "23  MoE 专家并行",
+    "section": "23.3 不规则矩阵计算",
+    "text": "23.3 不规则矩阵计算\n\n专家负载不均时为什么普通批量矩阵乘浪费计算？\n图解 · 23.03.1　展示真实行数、对齐行数与空专家，量化无效填充\n\n\nGrouped GEMM 如何处理不同大小的专家矩阵？\n动画 · 23.03.2　将工作块分配到多组矩阵，标出尾块与空闲计算单元\n\n\n怎样比较 DeepGEMM 与 MegaMoE 等实现的收益？\n实测 · 23.03.3　按实际融合范围统一测量边界，固定路由分布并核验输出",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>MoE 专家并行</span>"
+    ]
+  },
+  {
+    "objectID": "ch23.html#通信与计算重叠",
+    "href": "ch23.html#通信与计算重叠",
+    "title": "23  MoE 专家并行",
+    "section": "23.4 通信与计算重叠",
+    "text": "23.4 通信与计算重叠\n\nDeepEP 的吞吐和低延迟路径各适合什么形状？\n对照 · 23.04.1　按每轮 token 数和跨机比例比较两条路径的延迟分布\n\n\n双批重叠怎样隐藏一部分专家通信？\n动画 · 23.04.2　交错两微批的分发、计算和合并，标注切小矩阵的代价\n\n\n单批重叠需要满足哪些依赖条件？\n实测 · 23.04.3　在时间线上核对并行区间、资源争用和未隐藏的通信时长",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>MoE 专家并行</span>"
+    ]
+  },
+  {
+    "objectID": "ch23.html#热点与专家放置",
+    "href": "ch23.html#热点与专家放置",
+    "title": "23  MoE 专家并行",
+    "section": "23.5 热点与专家放置",
+    "text": "23.5 热点与专家放置\n\n最热专家是否一定落在最慢的 rank 上？\n案例 · 23.05.1　关联各专家命中量、卡级汇总和跨卡接收量，定位关键路径\n\n\n复制热门专家和重新放置专家分别要付出什么？\n推演 · 23.05.2　用相同路由轨迹比较最重负载、冗余显存及迁移次数\n\n\n专家分页如何改变可用容量与尾延迟？\n实测 · 23.05.3　分别在稳定热点和热点切换时记录调入字节与阻塞时长\n跨章对照　31 编排与弹性伸缩　专家热点与副本放置",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>MoE 专家并行</span>"
+    ]
+  },
+  {
+    "objectID": "ch24.html",
+    "href": "ch24.html",
+    "title": "24  PD 分离与传输",
+    "section": "",
+    "text": "24.1 混部与拆分\n如何估算 KV 移交代价和两侧的实例配比？\n可并列学习　23 MoE 专家并行",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>PD 分离与传输</span>"
+    ]
+  },
+  {
+    "objectID": "ch24.html#混部与拆分",
+    "href": "ch24.html#混部与拆分",
+    "title": "24  PD 分离与传输",
+    "section": "",
+    "text": "预填充和解码共用资源时哪些干扰无法靠分块消除？\n实测 · 24.01.1　固定长短请求轨迹，分别观察生成抖动与缓存容量竞争\n\n\nPD 分离让两侧可以独立选择哪些配置？\n图解 · 24.01.2　画出两侧批次预算、并行布局和独立队列，标明新增传输边界\n\n\n什么场景下保留混部更合算？\n对照 · 24.01.3　固定总卡数与质量目标，比较低负载下的交接代价和资源闲置",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>PD 分离与传输</span>"
+    ]
+  },
+  {
+    "objectID": "ch24.html#请求配对与接续",
+    "href": "ch24.html#请求配对与接续",
+    "title": "24  PD 分离与传输",
+    "section": "24.2 请求配对与接续",
+    "text": "24.2 请求配对与接续\n\n路由器怎样让两端知道它们处理的是同一请求？\n动画 · 24.02.1　追踪请求标识与配对信息，演示并发乱序时的正确匹配\n\n\n接收端为什么需要提前准备目标页？\n图解 · 24.02.2　标出预分配槽位、传输描述信息和接收就绪通知\n\n\n首 token 已经返回是否意味着解码端可以立即续算？\n案例 · 24.02.3　区分首字发送、缓存可见和第二个 token 到达三个时间点",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>PD 分离与传输</span>"
+    ]
+  },
+  {
+    "objectID": "ch24.html#跨机-kv-传输",
+    "href": "ch24.html#跨机-kv-传输",
+    "title": "24  PD 分离与传输",
+    "section": "24.3 跨机 KV 传输",
+    "text": "24.3 跨机 KV 传输\n\n一次交接实际要搬运多少 KV 数据？\n推演 · 24.03.1　由 Agent 根据有效页、数据类型、层数与复制布局估算并比对计数\n\n\n当两侧并行度不同时如何重组缓存？\n图解 · 24.03.2　画出源页到目标页的头分片映射，并校验每个位置完整可读\n\n\nMooncake 与 NIXL 等传输后端怎样公平比较？\n实测 · 24.03.3　在支持的相同拓扑与载荷下拆分建连、整理、传输和完成通知",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>PD 分离与传输</span>"
+    ]
+  },
+  {
+    "objectID": "ch24.html#传输重叠与异常回收",
+    "href": "ch24.html#传输重叠与异常回收",
+    "title": "24  PD 分离与传输",
+    "section": "24.4 传输重叠与异常回收",
+    "text": "24.4 传输重叠与异常回收\n\n逐层发送如何与后续层前向重叠？\n动画 · 24.04.1　标出每层可发送时点、链路队列和最后一段暴露等待\n\n\n配对失败或传输超时后谁来回收资源？\n伪代码 · 24.04.2　覆盖双端取消、重复回收和迟到通知，检查页引用不泄漏\n\n\n如何发现移交中的位置错配和请求串扰？\n案例 · 24.04.3　使用共享前缀与独立标记覆盖跨页、乱序完成及取消后复用",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>PD 分离与传输</span>"
+    ]
+  },
+  {
+    "objectID": "ch24.html#资源配比与扩容决策",
+    "href": "ch24.html#资源配比与扩容决策",
+    "title": "24  PD 分离与传输",
+    "section": "24.5 资源配比与扩容决策",
+    "text": "24.5 资源配比与扩容决策\n\n如何由业务轨迹推导 P 与 D 的实例配比？\n推演 · 24.05.1　让 Agent 按两侧服务率和每实例卡数筛选配比，注明峰值假设\n\n\n怎样区分 P 端排队、链路拥塞和 D 端饱和？\n实测 · 24.05.2　对齐三处队列与有效带宽，逐项改变单个约束并复核时间线\n\n\n业务从长输入转向长输出时如何重新分配算力？\n案例 · 24.05.3　在给定预算和延迟红线下比较候选配比，列出切换成本与停止条件\n跨章对照　16 连续批处理　分块与分离的适用负载\n跨章对照　27 多模态与 EPD　KV 移交与视觉特征移交",
+    "crumbs": [
+      "第 6 篇　分布式推理与通信",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>PD 分离与传输</span>"
+    ]
+  },
+  {
+    "objectID": "ch25.html",
+    "href": "ch25.html",
+    "title": "25  稀疏注意力",
+    "section": "",
+    "text": "25.1 长上下文的代价\n上下文拉长时，如何减少每步真正要读取的历史？\n可并列学习　28 Agent 与 RAG",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>25</span>  <span class='chapter-title'>稀疏注意力</span>"
+    ]
+  },
+  {
+    "objectID": "ch25.html#长上下文的代价",
+    "href": "ch25.html#长上下文的代价",
+    "title": "25  稀疏注意力",
+    "section": "",
+    "text": "同一条长输入在哪两处拖慢生成？\n图解 · 25.01.1　标出首轮可见位置对和后续每步读取的历史范围\n\n\n固定并发时如何分离长度和批量的影响？\n实测 · 25.01.2　在相同输出长度下按输入长度记录首字与逐步延迟\n\n\n少读一半历史是否就能提速一倍？\n推演 · 25.01.3　保留权重读取和固定开销，给出提速上界与假设",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>25</span>  <span class='chapter-title'>稀疏注意力</span>"
+    ]
+  },
+  {
+    "objectID": "ch25.html#局部窗口与全局层",
+    "href": "ch25.html#局部窗口与全局层",
+    "title": "25  稀疏注意力",
+    "section": "25.2 局部窗口与全局层",
+    "text": "25.2 局部窗口与全局层\n\n窗口向前移动时哪些位置失去可见性？\n动画 · 25.02.1　逐帧显示因果边界、窗口宽度与过期位置\n\n\n交替使用全局层和局部层时哪些页还不能释放？\n图解 · 25.02.2　对齐两类层在同一生成步需要保留的历史\n\n\n能否直接缩短稠密模型的注意力窗口？\n对照 · 25.02.3　区分模型原生窗口与推理时截断，设计跨窗口检索对照",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>25</span>  <span class='chapter-title'>稀疏注意力</span>"
+    ]
+  },
+  {
+    "objectID": "ch25.html#动态稀疏选择",
+    "href": "ch25.html#动态稀疏选择",
+    "title": "25  稀疏注意力",
+    "section": "25.3 动态稀疏选择",
+    "text": "25.3 动态稀疏选择\n\nDSA 索引器怎样挑出候选位置？\n伪代码 · 25.03.1　依次标明候选范围、合法位置掩码、打分与选取\n\n\n按块读取为何可能多搬许多无关数据？\n动画 · 25.03.2　比较同样数量的候选聚集与分散时触及的页数\n\n\n如何判断稀疏计算节省的时间是否被索引抵消？\n实测 · 25.03.3　分开报告索引、选取、聚集和注意力的关键路径时间",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>25</span>  <span class='chapter-title'>稀疏注意力</span>"
+    ]
+  },
+  {
+    "objectID": "ch25.html#主机缓存与设备热区",
+    "href": "ch25.html#主机缓存与设备热区",
+    "title": "25  稀疏注意力",
+    "section": "25.4 主机缓存与设备热区",
+    "text": "25.4 主机缓存与设备热区\n\nHiSparse 与分层前缀缓存分别在何时取数？\n对照 · 25.04.1　区分活跃请求逐步换入与新请求前缀恢复的触发条件\n\n\n热点集合改变时应先换出哪些数据？\n动画 · 25.04.2　跟踪连续两步的重叠位置、缺失位置和在用缓冲区\n\n\n历史换入能否赶上下一步计算？\n推演 · 25.04.3　按缺失字节、有效带宽和可用重叠时间推导等待范围",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>25</span>  <span class='chapter-title'>稀疏注意力</span>"
+    ]
+  },
+  {
+    "objectID": "ch25.html#长上下文的部署选择",
+    "href": "ch25.html#长上下文的部署选择",
+    "title": "25  稀疏注意力",
+    "section": "25.5 长上下文的部署选择",
+    "text": "25.5 长上下文的部署选择\n\n何时应在预填充组内分摊缓存页？\n图解 · 25.05.1　区分切分输入计算与分摊物理页，标出额外通信\n\n\n解码分片与稀疏读取能否同时获益？\n案例 · 25.05.2　核查同一模型与后端的支持组合，列出无法叠加的约束\n\n\n怎样识别长输入加速带来的质量损失？\n实测 · 25.05.3　沿长度与证据位置分层，比较检索正确率、延迟和峰值显存\n跨章对照　12 高效注意力算子　少搬数据与少看位置",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>25</span>  <span class='chapter-title'>稀疏注意力</span>"
+    ]
+  },
+  {
+    "objectID": "ch26.html",
+    "href": "ch26.html",
+    "title": "26  混合模型状态",
+    "section": "",
+    "text": "26.1 按层识别模型状态\n哪类状态随长度增长，哪类主要随并发增长？",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>混合模型状态</span>"
+    ]
+  },
+  {
+    "objectID": "ch26.html#按层识别模型状态",
+    "href": "ch26.html#按层识别模型状态",
+    "title": "26  混合模型状态",
+    "section": "",
+    "text": "哪些层需要保存历史，哪些层只更新递推状态？\n图解 · 26.01.1　沿模型层表区分全长、窗口和按序列保留的状态\n\n\nMamba 与 KDA 的缓存预算能共用一套公式吗？\n对照 · 26.01.2　从两套模型配置辨认状态形状、元素类型与分配单位\n\n\n压缩历史尚未凑满一组时保留什么？\n动画 · 26.01.3　标出完整组、未封口部分和下一步更新位置",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>混合模型状态</span>"
+    ]
+  },
+  {
+    "objectID": "ch26.html#检查点与分支恢复",
+    "href": "ch26.html#检查点与分支恢复",
+    "title": "26  混合模型状态",
+    "section": "26.2 检查点与分支恢复",
+    "text": "26.2 检查点与分支恢复\n\n前缀 KV 命中后为何可能还需重算？\n动画 · 26.02.1　给出各层可恢复边界不同的例子并定位回放起点\n\n\n怎样选择递推状态的快照间隔？\n推演 · 26.02.2　针对两种前缀分布比较快照空间与恢复开销\n\n\n两个请求从同一个状态分叉后怎样避免污染？\n伪代码 · 26.02.3　展示只读共享、分支复制与独立更新，覆盖一支提前结束",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>混合模型状态</span>"
+    ]
+  },
+  {
+    "objectID": "ch26.html#混合内存池",
+    "href": "ch26.html#混合内存池",
+    "title": "26  混合模型状态",
+    "section": "26.3 混合内存池",
+    "text": "26.3 混合内存池\n\n还有空闲显存时哪个状态池会先耗尽？\n案例 · 26.03.1　对比长输入与大量短会话的池占用和准入失败原因\n\n\n统一设备缓冲区如何调整不同状态的份额？\n图解 · 26.03.2　画出调整前后各子池边界，标出不能立即迁移的区域\n\n\n统一前缀树与统一内存分配分别管什么？\n对照 · 26.03.3　用同一次请求匹配与分配过程区分复用和容量管理",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>混合模型状态</span>"
+    ]
+  },
+  {
+    "objectID": "ch26.html#静态记忆与动态状态",
+    "href": "ch26.html#静态记忆与动态状态",
+    "title": "26  混合模型状态",
+    "section": "26.4 静态记忆与动态状态",
+    "text": "26.4 静态记忆与动态状态\n\nEngram 查表和 KV 读取有何不同？\n对照 · 26.04.1　区分表项来源、访问键、请求生命周期和释放条件\n\n\n把静态表移到主机后多出的显存如何使用？\n推演 · 26.04.2　由 Agent 估算可用空间增量并检查其他状态池限制\n\n\n如何区分容量收益和解码速度收益？\n实测 · 26.04.3　分别在固定并发与极限承载下测量，并记录主机访问代价\n跨章对照　14 KV 分页管理　分页和递推状态",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>混合模型状态</span>"
+    ]
+  },
+  {
+    "objectID": "ch27.html",
+    "href": "ch27.html",
+    "title": "27  多模态与 EPD",
+    "section": "",
+    "text": "27.1 媒体输入预算\n图片进入语言模型前，如何定位编码与搬运瓶颈？",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>27</span>  <span class='chapter-title'>多模态与 EPD</span>"
+    ]
+  },
+  {
+    "objectID": "ch27.html#媒体输入预算",
+    "href": "ch27.html#媒体输入预算",
+    "title": "27  多模态与 EPD",
+    "section": "",
+    "text": "相同图片张数为什么对应不同的视觉负载？\n图解 · 27.01.1　展示分辨率、切片和合并策略对视觉序列长度的影响\n\n\n如何给视频与音频设置可比较的输入预算？\n推演 · 27.01.2　明确抽帧、音频步长、时间覆盖和各自的上限\n\n\n预处理放在主机还是设备更合适？\n实测 · 27.01.3　固定媒体内容和处理精度，分解解码、转换、复制和排队时间",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>27</span>  <span class='chapter-title'>多模态与 EPD</span>"
+    ]
+  },
+  {
+    "objectID": "ch27.html#特征进入语言模型",
+    "href": "ch27.html#特征进入语言模型",
+    "title": "27  多模态与 EPD",
+    "section": "27.2 特征进入语言模型",
+    "text": "27.2 特征进入语言模型\n\n图像块怎样变成语言模型的输入向量？\n动画 · 27.02.1　对齐切块、视觉编码、特征合并和投影后的张量形状\n\n\n多图交错文本如何保持特征与占位位置一致？\n伪代码 · 27.02.2　按媒体顺序校验区间长度，展示错位时的拒绝条件\n\n\n多维位置编码如何接回后续文本？\n图解 · 27.02.3　在同一示例中标出时间、高度、宽度及文本续接位置",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>27</span>  <span class='chapter-title'>多模态与 EPD</span>"
+    ]
+  },
+  {
+    "objectID": "ch27.html#视觉编码调度",
+    "href": "ch27.html#视觉编码调度",
+    "title": "27  多模态与 EPD",
+    "section": "27.3 视觉编码调度",
+    "text": "27.3 视觉编码调度\n\n如何避免不同分辨率导致编码器负载倾斜？\n对照 · 27.03.1　比较按张数和按预计视觉工作量分配后的最慢设备耗时\n\n\n哪些视觉输入形状值得录制计算图？\n实测 · 27.03.2　按真实形状频率记录命中率、补齐量和图内存成本\n\n\n同一张图片裁剪方式不同还能复用特征吗？\n案例 · 27.03.3　设计内容、预处理参数和编码版本变化的缓存隔离测试",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>27</span>  <span class='chapter-title'>多模态与 EPD</span>"
+    ]
+  },
+  {
+    "objectID": "ch27.html#编码与生成分离",
+    "href": "ch27.html#编码与生成分离",
+    "title": "27  多模态与 EPD",
+    "section": "27.4 编码与生成分离",
+    "text": "27.4 编码与生成分离\n\nEPD 架构比 PD 多了一次怎样的交接？\n动画 · 27.04.1　追踪媒体特征和语言模型 KV 的发送者、接收者及到达条件\n\n\n单独扩容编码器能否缩短首字等待？\n推演 · 27.04.2　分别构造编码排队和语言模型排队占主导的场景\n\n\n如何发现图文混部正在拖慢纯文本请求？\n实测 · 27.04.3　固定文本到达轨迹，改变媒体负载并分别报告两类尾延迟\n跨章对照　24 PD 分离与传输　KV 移交与视觉特征移交\n跨章对照　32 观测与可靠性　区分解码等待和媒体超时",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>27</span>  <span class='chapter-title'>多模态与 EPD</span>"
+    ]
+  },
+  {
+    "objectID": "ch28.html",
+    "href": "ch28.html",
+    "title": "28  Agent 与 RAG",
+    "section": "",
+    "text": "28.1 向量编码服务\n为什么一次用户任务可能触发多轮推理和检索？\n可并列学习　25 稀疏注意力",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>28</span>  <span class='chapter-title'>Agent 与 RAG</span>"
+    ]
+  },
+  {
+    "objectID": "ch28.html#向量编码服务",
+    "href": "ch28.html#向量编码服务",
+    "title": "28  Agent 与 RAG",
+    "section": "",
+    "text": "什么决定一段文本最终对应的向量？\n图解 · 28.01.1　对齐分词、池化、归一化与索引维度，标明模型版本\n\n\n余弦相似度与内积何时给出相同排序？\n推演 · 28.01.2　用 Agent 生成归一化前后的同一组向量并构造排序反例\n\n\n如何为长短混合的文档组织编码批次？\n实测 · 28.01.3　同时记录填充比例、每秒条数和每秒有效输入量",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>28</span>  <span class='chapter-title'>Agent 与 RAG</span>"
+    ]
+  },
+  {
+    "objectID": "ch28.html#近似检索与重排",
+    "href": "ch28.html#近似检索与重排",
+    "title": "28  Agent 与 RAG",
+    "section": "28.2 近似检索与重排",
+    "text": "28.2 近似检索与重排\n\n怎样建立近似向量搜索的召回基线？\n伪代码 · 28.02.1　固定语料、查询和距离度量，以精确搜索结果计算召回\n\n\nIVF、HNSW 和 PQ 分别牺牲了什么？\n对照 · 28.02.2　对照搜索范围、向量表示、内存与召回代价，说明可组合性\n\n\n多取候选再重排是否改善最终答案？\n实测 · 28.02.3　分开统计候选召回、证据入选率、答案质量与重排时间",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>28</span>  <span class='chapter-title'>Agent 与 RAG</span>"
+    ]
+  },
+  {
+    "objectID": "ch28.html#检索结果与前缀复用",
+    "href": "ch28.html#检索结果与前缀复用",
+    "title": "28  Agent 与 RAG",
+    "section": "28.3 检索结果与前缀复用",
+    "text": "28.3 检索结果与前缀复用\n\n检索结果排序如何影响公共前缀长度？\n动画 · 28.03.1　比较相同证据的两种拼接顺序及其首个分叉位置\n\n\n上下文预算不足时应该删掉哪些内容？\n案例 · 28.03.2　保留关键证据与出处，对比去重和截断造成的信息损失\n\n\n会话引用能否保证下一轮一定命中？\n推演 · 28.03.3　说明会话软保护的边界并构造内存压力下的淘汰情景",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>28</span>  <span class='chapter-title'>Agent 与 RAG</span>"
+    ]
+  },
+  {
+    "objectID": "ch28.html#受约束生成与工具调用",
+    "href": "ch28.html#受约束生成与工具调用",
+    "title": "28  Agent 与 RAG",
+    "section": "28.4 受约束生成与工具调用",
+    "text": "28.4 受约束生成与工具调用\n\n语法约束怎样在采样前排除非法后继？\n动画 · 28.04.1　展示跨越多个字符的候选、语法状态和允许集合变化\n\n\n如何处理流式工具调用中尚未闭合的参数？\n伪代码 · 28.04.2　按调用标识聚合片段，完成解析和业务校验后再请求执行\n\n\n推理预算和结构化输出发生冲突时如何处理？\n案例 · 28.04.3　给出推理结束、答案截断与工具参数不完整的处置差异",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>28</span>  <span class='chapter-title'>Agent 与 RAG</span>"
+    ]
+  },
+  {
+    "objectID": "ch28.html#多轮任务的资源成本",
+    "href": "ch28.html#多轮任务的资源成本",
+    "title": "28  Agent 与 RAG",
+    "section": "28.5 多轮任务的资源成本",
+    "text": "28.5 多轮任务的资源成本\n\n一个用户任务会触发多少次模型服务？\n图解 · 28.05.1　按任务标识串联检索、工具调用、分支生成和重试\n\n\n为什么请求级延迟下降而任务完成时间上升？\n案例 · 28.05.2　拆出外部等待和并行分支的最晚完成时间，给出反证\n\n\n如何限制自主 Agent 的无效循环？\n推演 · 28.05.3　设定任务预算、重复调用检测、退出条件及人工升级情形\n跨章对照　36 系统优化实战　每项任务相对于每次请求的成本",
+    "crumbs": [
+      "第 7 篇　长上下文与复杂负载",
+      "<span class='chapter-number'>28</span>  <span class='chapter-title'>Agent 与 RAG</span>"
+    ]
+  },
+  {
+    "objectID": "ch29.html",
+    "href": "ch29.html",
+    "title": "29  模型交付与启动",
+    "section": "",
+    "text": "29.1 模型制品与版本\n从拉取权重到能接收第一条请求，还要准备什么？\n可并列学习　30 网关与路由",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>29</span>  <span class='chapter-title'>模型交付与启动</span>"
+    ]
+  },
+  {
+    "objectID": "ch29.html#模型制品与版本",
+    "href": "ch29.html#模型制品与版本",
+    "title": "29  模型交付与启动",
+    "section": "",
+    "text": "一次可复现部署需要固定哪些制品？\n案例 · 29.01.1　从两次部署差异中定位权重、模板、分词器与运行时变化\n\n\n分片权重如何落到不同设备？\n图解 · 29.01.2　按张量索引标出各执行进程要读取、重排与复制的部分\n\n\n怎样在接流量前拦截不完整制品？\n伪代码 · 29.01.3　验证清单、摘要、张量形状及量化布局，失败时阻止就绪",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>29</span>  <span class='chapter-title'>模型交付与启动</span>"
+    ]
+  },
+  {
+    "objectID": "ch29.html#冷启动数据路径",
+    "href": "ch29.html#冷启动数据路径",
+    "title": "29  模型交付与启动",
+    "section": "29.2 冷启动数据路径",
+    "text": "29.2 冷启动数据路径\n\n模型从对象存储进入显存经过哪些阶段？\n图解 · 29.02.1　标出下载、缓存、主机搬运、设备复制和布局转换的时间边界\n\n\n内存映射为何可能把等待推迟到首次访问？\n实测 · 29.02.2　分开计量打开文件、触发缺页与实际可推理的耗时\n\n\n何时值得从运行中的副本远程加载权重？\n对照 · 29.02.3　比较 R-Fork 与存储读取的启动时间及对供给副本的影响",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>29</span>  <span class='chapter-title'>模型交付与启动</span>"
+    ]
+  },
+  {
+    "objectID": "ch29.html#启动与就绪",
+    "href": "ch29.html#启动与就绪",
+    "title": "29  模型交付与启动",
+    "section": "29.3 启动与就绪",
+    "text": "29.3 启动与就绪\n\n进程存活后还可能卡在哪些初始化步骤？\n动画 · 29.03.1　标明设备分配、通信建组、内核编译与图捕获的依赖\n\n\n怎样判断预热请求覆盖了真实流量？\n实测 · 29.03.2　关联线上形状分布、首次编译次数和预热后的首批延迟\n\n\n万卡集群同时拉起大量副本会怎样？\n推演 · 29.03.3　以共享存储出口和节点缓存约束估算分波启动规模",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>29</span>  <span class='chapter-title'>模型交付与启动</span>"
+    ]
+  },
+  {
+    "objectID": "ch29.html#多租户与模型更新",
+    "href": "ch29.html#多租户与模型更新",
+    "title": "29  模型交付与启动",
+    "section": "29.4 多租户与模型更新",
+    "text": "29.4 多租户与模型更新\n\nLoRA 适配器混批时哪些计算能够共享？\n图解 · 29.04.1　区分底座计算与按适配器分组执行的低秩增量\n\n\n同一提示切换适配器后可沿用哪些缓存？\n案例 · 29.04.2　使用不同适配器交错请求验证结果隔离，核对缓存键\n\n\n怎样让更新前后的在途请求各自看到一致权重？\n伪代码 · 29.04.3　列出版本校验、旧请求排空、新流量切换及旧缓存处置",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>29</span>  <span class='chapter-title'>模型交付与启动</span>"
+    ]
+  },
+  {
+    "objectID": "ch30.html",
+    "href": "ch30.html",
+    "title": "30  网关与路由",
+    "section": "",
+    "text": "30.1 从网关到首个事件\n前缀命中收益和热点副本排队时间如何权衡？\n可并列学习　29 模型交付与启动",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>30</span>  <span class='chapter-title'>网关与路由</span>"
+    ]
+  },
+  {
+    "objectID": "ch30.html#从网关到首个事件",
+    "href": "ch30.html#从网关到首个事件",
+    "title": "30  网关与路由",
+    "section": "",
+    "text": "如何把网关上的请求追踪到实际执行副本？\n图解 · 30.01.1　串联请求标识、路由选择、执行组和响应返回路径\n\n\n为什么首个流式事件未必是首个有效输出？\n案例 · 30.01.2　区分响应头、空事件、推理片段与正文的时间戳\n\n\n连接池和代理缓冲会怎样改变客户端体验？\n实测 · 30.01.3　对齐服务端发送与客户端接收时间，比较分块聚集现象",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>30</span>  <span class='chapter-title'>网关与路由</span>"
+    ]
+  },
+  {
+    "objectID": "ch30.html#缓存感知路由",
+    "href": "ch30.html#缓存感知路由",
+    "title": "30  网关与路由",
+    "section": "30.2 缓存感知路由",
+    "text": "30.2 缓存感知路由\n\n轮询为何可能把相同请求数变成不同工作量？\n推演 · 30.02.1　用长短请求序列对比各副本的待处理输入与在途生成量\n\n\n排队多久会抵消前缀命中的收益？\n推演 · 30.02.2　比较候选副本等待、恢复与重算时间，给出切换条件\n\n\n会话固定到热点副本时如何重新分流？\n动画 · 30.02.3　展示负载变化前后的路由选择与重建缓存代价",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>30</span>  <span class='chapter-title'>网关与路由</span>"
+    ]
+  },
+  {
+    "objectID": "ch30.html#准入与背压",
+    "href": "ch30.html#准入与背压",
+    "title": "30  网关与路由",
+    "section": "30.3 准入与背压",
+    "text": "30.3 准入与背压\n\n请求限流和 token 限流会放过哪些突发负载？\n对照 · 30.03.1　构造请求率相同、长度分布不同的两组到达轨迹\n\n\n何时应该拒绝一个已经排队的请求？\n伪代码 · 30.03.2　按剩余截止时间和预计服务时间区分继续、拒绝与取消\n\n\n慢客户端为什么可能拖累其他连接？\n案例 · 30.03.3　沿响应队列定位积压，给出缓冲上限和断连后的回收验证",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>30</span>  <span class='chapter-title'>网关与路由</span>"
+    ]
+  },
+  {
+    "objectID": "ch30.html#重试与租户治理",
+    "href": "ch30.html#重试与租户治理",
+    "title": "30  网关与路由",
+    "section": "30.4 重试与租户治理",
+    "text": "30.4 重试与租户治理\n\n流式返回中断后直接重试会重复什么？\n动画 · 30.04.1　跟踪旧请求存活、已交付片段、新请求和重复计费风险\n\n\n多个模型共享网关时如何防止单一租户占满容量？\n案例 · 30.04.2　设计分租户配额、闲置借用与繁忙时的收回条件\n\n\n缓存命中的输入如何纳入计量？\n图解 · 30.04.3　分开记录逻辑输入、实际新增计算、输出和重试归属\n跨章对照　15 前缀与分层缓存　命中收益与排队代价",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>30</span>  <span class='chapter-title'>网关与路由</span>"
+    ]
+  },
+  {
+    "objectID": "ch31.html",
+    "href": "ch31.html",
+    "title": "31  编排与弹性伸缩",
+    "section": "",
+    "text": "31.1 资源编排的对象\n用哪些信号判断该扩容 P 端还是 D 端？",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>31</span>  <span class='chapter-title'>编排与弹性伸缩</span>"
+    ]
+  },
+  {
+    "objectID": "ch31.html#资源编排的对象",
+    "href": "ch31.html#资源编排的对象",
+    "title": "31  编排与弹性伸缩",
+    "section": "",
+    "text": "集群调度与引擎调度分别决定什么？\n图解 · 31.01.1　以同一请求区分实例放置、网关路由和批次调度\n\n\nKubernetes 如何表达一个推理副本的资源需求？\n图解 · 31.01.2　关联工作负载、Pod、设备插件、节点与服务发现\n\n\n多机执行组只拿到部分资源时会发生什么？\n案例 · 31.01.3　比较逐个启动与成组调度，标出空等资源和超时释放点",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>31</span>  <span class='chapter-title'>编排与弹性伸缩</span>"
+    ]
+  },
+  {
+    "objectID": "ch31.html#拓扑与故障域",
+    "href": "ch31.html#拓扑与故障域",
+    "title": "31  编排与弹性伸缩",
+    "section": "31.2 拓扑与故障域",
+    "text": "31.2 拓扑与故障域\n\n怎样让通信频繁的进程优先使用高速互联？\n推演 · 31.02.1　将通信组映射到卡、主机和网络层级，标出跨域流量\n\n\n副本都放在最快的机架里有什么代价？\n图解 · 31.02.2　在同一拓扑上叠加机架失效范围和可接替服务的副本\n\n\n总空闲卡数足够时为何仍然无法调度？\n案例 · 31.02.3　构造连续拓扑、设备类型和成组约束造成的资源碎片",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>31</span>  <span class='chapter-title'>编排与弹性伸缩</span>"
+    ]
+  },
+  {
+    "objectID": "ch31.html#从业务量到副本数",
+    "href": "ch31.html#从业务量到副本数",
+    "title": "31  编排与弹性伸缩",
+    "section": "31.3 从业务量到副本数",
+    "text": "31.3 从业务量到副本数\n\n平均在途数如何帮助验证容量模型？\n推演 · 31.03.1　用相同计量边界检查到达率、平均停留时间和在途请求数\n\n\n如何从压测曲线选择单副本的可用服务率？\n对照 · 31.03.2　比较吞吐峰值与同时满足首字、逐字和成功率的工作点\n\n\n长尾请求和突发流量需要多少冗余？\n推演 · 31.03.3　让 Agent 回放突发与长短混合流量，标出积压消退时间",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>31</span>  <span class='chapter-title'>编排与弹性伸缩</span>"
+    ]
+  },
+  {
+    "objectID": "ch31.html#分离部署的伸缩信号",
+    "href": "ch31.html#分离部署的伸缩信号",
+    "title": "31  编排与弹性伸缩",
+    "section": "31.4 分离部署的伸缩信号",
+    "text": "31.4 分离部署的伸缩信号\n\nP 侧和 D 侧需要分别观察哪些压力？\n图解 · 31.04.1　将未处理输入量、活跃序列、缓存水位与两侧队列对应\n\n\n如何识别传输拥塞引发的假性算力不足？\n案例 · 31.04.2　联合交接耗时、网卡利用率与两端空等时间排除错误扩容\n\n\n何时应给图像编码池单独扩容？\n推演 · 31.04.3　在相同文本需求下改变媒体占比，比较三阶段的排队增长",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>31</span>  <span class='chapter-title'>编排与弹性伸缩</span>"
+    ]
+  },
+  {
+    "objectID": "ch31.html#扩缩容控制",
+    "href": "ch31.html#扩缩容控制",
+    "title": "31  编排与弹性伸缩",
+    "section": "31.5 扩缩容控制",
+    "text": "31.5 扩缩容控制\n\n扩容指令为何经常晚于流量高峰？\n动画 · 31.05.1　沿到达曲线展示监测、决策、拉起、预热到接流量的滞后\n\n\n如何避免短周期抖动反复触发扩缩容？\n伪代码 · 31.05.2　给出不同触发阈值、稳定窗口及最大调整幅度\n\n\n缩容时怎样保留长会话的完成路径？\n案例 · 31.05.3　检查停止接入、在途排空、超时处置和释放后的剩余容量",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>31</span>  <span class='chapter-title'>编排与弹性伸缩</span>"
+    ]
+  },
+  {
+    "objectID": "ch31.html#万卡容量推演",
+    "href": "ch31.html#万卡容量推演",
+    "title": "31  编排与弹性伸缩",
+    "section": "31.6 万卡容量推演",
+    "text": "31.6 万卡容量推演\n\n如何把一万张卡折算成可服务的完整执行组？\n推演 · 31.06.1　分列卡型、故障域、备用容量和不能组成整组的零散资源\n\n\n单机架故障后剩余网络能否承载重路由流量？\n推演 · 31.06.2　按故障前后跨机架流量矩阵找出超载链路及受影响租户\n\n\n哪些小规模实测可以支撑万卡预测？\n对照 · 31.06.3　列出校准数据、未测区间、敏感参数及预测误差范围\n跨章对照　23 MoE 专家并行　专家热点与副本放置",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>31</span>  <span class='chapter-title'>编排与弹性伸缩</span>"
+    ]
+  },
+  {
+    "objectID": "ch32.html",
+    "href": "ch32.html",
+    "title": "32  观测与可靠性",
+    "section": "",
+    "text": "32.1 观测与关联\n如何沿同一请求追踪跨进程的超时与错误？",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>32</span>  <span class='chapter-title'>观测与可靠性</span>"
+    ]
+  },
+  {
+    "objectID": "ch32.html#观测与关联",
+    "href": "ch32.html#观测与关联",
+    "title": "32  观测与可靠性",
+    "section": "",
+    "text": "为什么指标、追踪和日志需要不同的索引？\n图解 · 32.01.1　以一次超时示范聚合告警、请求定位和事件核对\n\n\n如何避免把请求标识放进每条监控时序？\n案例 · 32.01.2　比较标签组合数量，保留从聚合指标定位到样本的路径\n\n\n多台主机时间不一致时如何还原事件先后？\n推演 · 32.01.3　用因果标识与时钟误差范围区分已知顺序和不确定区间",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>32</span>  <span class='chapter-title'>观测与可靠性</span>"
+    ]
+  },
+  {
+    "objectID": "ch32.html#服务目标与长尾",
+    "href": "ch32.html#服务目标与长尾",
+    "title": "32  观测与可靠性",
+    "section": "32.2 服务目标与长尾",
+    "text": "32.2 服务目标与长尾\n\n如何定义同时满足质量与延迟的成功请求？\n伪代码 · 32.02.1　区分超时、取消、错误和有效结束，说明统计分母\n\n\n为什么不能把各副本的 P99 直接平均？\n对照 · 32.02.2　构造流量权重不同的延迟分布，与合并样本后的分位数比较\n\n\n万卡集群少数慢节点如何影响整体服务？\n推演 · 32.02.3　按实际扇出和共享故障建模，避免默认所有卡参与单次请求",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>32</span>  <span class='chapter-title'>观测与可靠性</span>"
+    ]
+  },
+  {
+    "objectID": "ch32.html#故障定位与隔离",
+    "href": "ch32.html#故障定位与隔离",
+    "title": "32  观测与可靠性",
+    "section": "32.3 故障定位与隔离",
+    "text": "32.3 故障定位与隔离\n\n如何区分缓存不足、工作区峰值和内存泄漏？\n实测 · 32.03.1　关联请求结束、池占用、分配器保留量与多轮稳态趋势\n\n\n单个进程失联为何会阻塞整个通信组？\n动画 · 32.03.2　展示缺席进程、等待成员、超时信号及服务摘除边界\n\n\n遇到周期性慢卡应隔离哪一级资源？\n案例 · 32.03.3　以重复故障分布判断卡、节点或共享网络的影响范围",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>32</span>  <span class='chapter-title'>观测与可靠性</span>"
+    ]
+  },
+  {
+    "objectID": "ch32.html#故障恢复与降级",
+    "href": "ch32.html#故障恢复与降级",
+    "title": "32  观测与可靠性",
+    "section": "32.4 故障恢复与降级",
+    "text": "32.4 故障恢复与降级\n\n区域性故障后如何防止幸存副本过载？\n推演 · 32.04.1　按剩余达标容量安排分流、准入和经授权的服务降级\n\n\n恢复过程中重试会怎样扩大请求风暴？\n动画 · 32.04.2　比较无约束重试与带预算、退避和随机抖动的到达曲线\n\n\n如何证明被替换的副本已经可以重新接流量？\n案例 · 32.04.3　核验通信组完整性、版本一致性、探测请求和小流量表现",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>32</span>  <span class='chapter-title'>观测与可靠性</span>"
+    ]
+  },
+  {
+    "objectID": "ch32.html#灰度与回退",
+    "href": "ch32.html#灰度与回退",
+    "title": "32  观测与可靠性",
+    "section": "32.5 灰度与回退",
+    "text": "32.5 灰度与回退\n\n灰度流量怎样匹配正式环境的难度？\n对照 · 32.05.1　按租户、长度、缓存热度和硬件分层核验对照组\n\n\n哪些指标触发自动停止，哪些决策需升级？\n伪代码 · 32.05.2　将已授权的停止条件与改变服务目标的决策分开\n\n\n回退后怎样确认用户体验真正恢复？\n案例 · 32.05.3　核查旧版本、路由、在途请求、缓存和后续观察窗口\n跨章对照　27 多模态与 EPD　区分解码等待和媒体超时",
+    "crumbs": [
+      "第 8 篇　集群与在线服务",
+      "<span class='chapter-number'>32</span>  <span class='chapter-title'>观测与可靠性</span>"
+    ]
+  },
+  {
+    "objectID": "ch33.html",
+    "href": "ch33.html",
+    "title": "33  压测与实验设计",
+    "section": "",
+    "text": "33.1 把需求写成实验\n如何区分调优收益和基线自身的波动？\n可并列学习　34 Profiling 定位",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>33</span>  <span class='chapter-title'>压测与实验设计</span>"
+    ]
+  },
+  {
+    "objectID": "ch33.html#把需求写成实验",
+    "href": "ch33.html#把需求写成实验",
+    "title": "33  压测与实验设计",
+    "section": "",
+    "text": "业务方说更快时应该先追问什么？\n案例 · 33.01.1　区分首字、生成流畅度、总耗时和达标吞吐的优先级\n\n\n如何把优化目标交给 Agent 自主求解？\n伪代码 · 33.01.2　给出可改参数、冻结条件、质量底线、资源上限和停止规则\n\n\n怎样在实验开始前约定推翻假设的证据？\n推演 · 33.01.3　为候选原因写出相互区分的预期结果和不可判定条件",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>33</span>  <span class='chapter-title'>压测与实验设计</span>"
+    ]
+  },
+  {
+    "objectID": "ch33.html#构造与回放负载",
+    "href": "ch33.html#构造与回放负载",
+    "title": "33  压测与实验设计",
+    "section": "33.2 构造与回放负载",
+    "text": "33.2 构造与回放负载\n\n合成数据如何暴露单一因素的作用？\n对照 · 33.02.1　分别控制输入、输出、前缀重合率和会话长度\n\n\n真实请求轨迹如何保留到达结构与会话依赖？\n伪代码 · 33.02.2　保留相对时间和轮次依赖，报告实际发出偏差与脱敏方式\n\n\n固定并发与固定到达率各会掩盖什么问题？\n动画 · 33.02.3　在同一服务变慢情景下展示闭环降速和开环积压",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>33</span>  <span class='chapter-title'>压测与实验设计</span>"
+    ]
+  },
+  {
+    "objectID": "ch33.html#建立可比较的基线",
+    "href": "ch33.html#建立可比较的基线",
+    "title": "33  压测与实验设计",
+    "section": "33.3 建立可比较的基线",
+    "text": "33.3 建立可比较的基线\n\n如何区分冷启动、无复用预热和热前缀？\n实测 · 33.03.1　分开记录加载、编译、缓存命中及各阶段样本量\n\n\nA/A 测试能告诉自动调优系统什么？\n实测 · 33.03.2　重复相同配置估计波动，标出小于可分辨范围的变化\n\n\n压测客户端先饱和时会误判哪些结果？\n案例 · 33.03.3　核查实际到达率、发送偏差、连接上限与客户端资源",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>33</span>  <span class='chapter-title'>压测与实验设计</span>"
+    ]
+  },
+  {
+    "objectID": "ch33.html#自动搜索与归因",
+    "href": "ch33.html#自动搜索与归因",
+    "title": "33  压测与实验设计",
+    "section": "33.4 自动搜索与归因",
+    "text": "33.4 自动搜索与归因\n\n如何让 Agent 在有限卡时内探索参数空间？\n推演 · 33.04.1　依据预算生成候选并保留探索日志、失败样本和退出理由\n\n\n多项配置同时改善时怎样找出贡献来源？\n对照 · 33.04.2　设计单因素复测和交互作用对照，分开陈述组合收益\n\n\n反复挑选最快配置会造成什么偏差？\n案例 · 33.04.3　使用独立保留轨迹复测入选配置，报告选择前后的差异",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>33</span>  <span class='chapter-title'>压测与实验设计</span>"
+    ]
+  },
+  {
+    "objectID": "ch33.html#统计与正确性",
+    "href": "ch33.html#统计与正确性",
+    "title": "33  压测与实验设计",
+    "section": "33.5 统计与正确性",
+    "text": "33.5 统计与正确性\n\n少量请求足以支持尾延迟结论吗？\n推演 · 33.05.1　按样本量展示尾部观测数与区间不确定性，标记证据不足\n\n\n为什么相同设置下的输出也可能不同？\n实测 · 33.05.2　先测基线重复性，再用可判定答案与任务指标核验质量\n\n\n怎样发现缓存污染和并发串请求？\n实测 · 33.05.3　交错不同唯一标记，覆盖跨页、跨轮与分离传输路径",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>33</span>  <span class='chapter-title'>压测与实验设计</span>"
+    ]
+  },
+  {
+    "objectID": "ch33.html#预测与复现",
+    "href": "ch33.html#预测与复现",
+    "title": "33  压测与实验设计",
+    "section": "33.6 预测与复现",
+    "text": "33.6 预测与复现\n\n调度模拟器能回答哪些问题？\n图解 · 33.06.1　区分调度事件、预测前向时延与真实硬件采样\n\n\n如何检验仿真在未见负载下的可信度？\n对照 · 33.06.2　分离校准和验证样本，按负载区间报告误差方向和幅度\n\n\n另一位 Agent 如何复现同一次性能结论？\n案例 · 33.06.3　复用固定版本、数据摘要和运行配置，独立产出可比结果\n跨章对照　20 投机解码　接受长度与有效吞吐",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>33</span>  <span class='chapter-title'>压测与实验设计</span>"
+    ]
+  },
+  {
+    "objectID": "ch34.html",
+    "href": "ch34.html",
+    "title": "34  Profiling 定位",
+    "section": "",
+    "text": "34.1 选择采集证据\n时间线上哪些活动真正延长了请求完成时间？\n可并列学习　33 压测与实验设计",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>34</span>  <span class='chapter-title'>Profiling 定位</span>"
+    ]
+  },
+  {
+    "objectID": "ch34.html#选择采集证据",
+    "href": "ch34.html#选择采集证据",
+    "title": "34  Profiling 定位",
+    "section": "",
+    "text": "从用户侧延迟如何缩小采样范围？\n图解 · 34.01.1　按请求标识对齐客户端、网关、引擎和设备的区间\n\n\n采样工具自身会把系统拖慢多少？\n实测 · 34.01.2　在相同轨迹下对比启用前后吞吐、尾延迟和事件丢失率\n\n\n多卡追踪怎样控制数据规模？\n推演 · 34.01.3　按异常窗口、代表性进程和证据缺口确定追加采集范围",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>34</span>  <span class='chapter-title'>Profiling 定位</span>"
+    ]
+  },
+  {
+    "objectID": "ch34.html#主机侧剖析",
+    "href": "ch34.html#主机侧剖析",
+    "title": "34  Profiling 定位",
+    "section": "34.2 主机侧剖析",
+    "text": "34.2 主机侧剖析\n\n火焰图能否区分计算繁忙和阻塞等待？\n对照 · 34.02.1　比较运行中采样与阻塞时间证据，注明各自缺失的部分\n\n\n如何让 Agent 只读排查主机供数不足？\n案例 · 34.02.2　限定目标进程与采集窗口，汇交运行队列、线程和设备空闲证据\n\n\n跨插槽内存访问如何得到独立验证？\n实测 · 34.02.3　核对线程位置与实际内存页归属，在受控环境比较局部性变化",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>34</span>  <span class='chapter-title'>Profiling 定位</span>"
+    ]
+  },
+  {
+    "objectID": "ch34.html#设备时间线",
+    "href": "ch34.html#设备时间线",
+    "title": "34  Profiling 定位",
+    "section": "34.3 设备时间线",
+    "text": "34.3 设备时间线\n\n内核之间的空白由哪一侧产生？\n动画 · 34.03.1　对齐主机发射、设备执行和等待事件，隔离输入尚未就绪的间隙\n\n\n多个流同时工作时怎样计算真正的重叠？\n伪代码 · 34.03.2　按时间区间的交并集计量，处理嵌套事件和跨步边界\n\n\n怎样从热点内核追到实际的计算形状？\n实测 · 34.03.3　将一次前向的批量、长度和算子形状关联到同一时间窗口",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>34</span>  <span class='chapter-title'>Profiling 定位</span>"
+    ]
+  },
+  {
+    "objectID": "ch34.html#算子与通信证据",
+    "href": "ch34.html#算子与通信证据",
+    "title": "34  Profiling 定位",
+    "section": "34.4 算子与通信证据",
+    "text": "34.4 算子与通信证据\n\n硬件计数器如何验证带宽受限的假设？\n实测 · 34.04.1　对照实测访存、运算强度与可持续带宽，注明不可用计数器\n\n\n为什么单看集合通信内核时长无法判断网络变慢？\n图解 · 34.04.2　对齐各进程到达、等待和完成时刻并注明时钟精度\n\n\n通信重叠越多就一定越好吗？\n对照 · 34.04.3　比较重叠前后计算拉长、链路吞吐和整步完成时间",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>34</span>  <span class='chapter-title'>Profiling 定位</span>"
+    ]
+  },
+  {
+    "objectID": "ch34.html#关键路径与归因",
+    "href": "ch34.html#关键路径与归因",
+    "title": "34  Profiling 定位",
+    "section": "34.5 关键路径与归因",
+    "text": "34.5 关键路径与归因\n\n怎样从一条请求还原真实依赖链？\n图解 · 34.05.1　连接队列、数据依赖、事件同步与响应，区分并行旁路\n\n\n局部优化能给整机带来多大收益？\n推演 · 34.05.2　让 Agent 模拟缩短目标区间后的关键路径切换\n\n\n证据无法覆盖完整请求时报告该怎么写？\n案例 · 34.05.3　列出已观测区间、缺失依赖、竞争解释与最小追加采样\n跨章对照　18 计算图与融合　图命中与 CPU 发射间隙",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>34</span>  <span class='chapter-title'>Profiling 定位</span>"
+    ]
+  },
+  {
+    "objectID": "ch35.html",
+    "href": "ch35.html",
+    "title": "35  性能案例分析",
+    "section": "",
+    "text": "35.1 显存富余却无法提高并发\n为什么单个算子提速后，整机吞吐几乎不变？",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>35</span>  <span class='chapter-title'>性能案例分析</span>"
+    ]
+  },
+  {
+    "objectID": "ch35.html#显存富余却无法提高并发",
+    "href": "ch35.html#显存富余却无法提高并发",
+    "title": "35  性能案例分析",
+    "section": "",
+    "text": "请求为什么卡在准入而没有耗尽显存？\n案例 · 35.01.1　从运行槽、缓存页、递推状态和调度预算中定位先触顶项\n\n\n增大请求槽位后还有哪些瓶颈会暴露？\n推演 · 35.01.2　用实际分配单位逐项估算新上限并标出不确定余量\n\n\n如何区分能容纳更多请求和服务更多用户？\n对照 · 35.01.3　同时比较在途数量、排队时间、质量与达标吞吐",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>35</span>  <span class='chapter-title'>性能案例分析</span>"
+    ]
+  },
+  {
+    "objectID": "ch35.html#利用率很高却生成很慢",
+    "href": "ch35.html#利用率很高却生成很慢",
+    "title": "35  性能案例分析",
+    "section": "35.2 利用率很高却生成很慢",
+    "text": "35.2 利用率很高却生成很慢\n\n设备忙碌时究竟在执行哪些工作？\n案例 · 35.02.1　分离有效计算、补齐、数据搬运和等待相关内核\n\n\n量化后为什么可能只节省显存？\n实测 · 35.02.2　对齐精度、形状与后端，核查反量化路径和额外数据搬运\n\n\n投机解码在高并发下为何可能退化？\n对照 · 35.02.3　按并发呈现每轮提交数、验证耗时和新增缓存压力",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>35</span>  <span class='chapter-title'>性能案例分析</span>"
+    ]
+  },
+  {
+    "objectID": "ch35.html#逐字延迟周期性尖峰",
+    "href": "ch35.html#逐字延迟周期性尖峰",
+    "title": "35  性能案例分析",
+    "section": "35.3 逐字延迟周期性尖峰",
+    "text": "35.3 逐字延迟周期性尖峰\n\n长输入插入和逐字尖峰真的有因果关系吗？\n实测 · 35.03.1　对齐输入批与延迟峰值，再移除或平移长请求复测\n\n\n图回放未命中会留下什么证据？\n案例 · 35.03.2　比较真实批形状、图覆盖、编译事件和主机发射间隙\n\n\n降低分块大小为什么可能拖慢首字？\n对照 · 35.03.3　在同一轨迹下联合呈现调度轮次、首字与逐字尾部变化",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>35</span>  <span class='chapter-title'>性能案例分析</span>"
+    ]
+  },
+  {
+    "objectID": "ch35.html#增加卡数反而变慢",
+    "href": "ch35.html#增加卡数反而变慢",
+    "title": "35  性能案例分析",
+    "section": "35.4 增加卡数反而变慢",
+    "text": "35.4 增加卡数反而变慢\n\n如何反驳 Agent 提出的网络带宽不足解释？\n案例 · 35.04.1　追加同规模通信基准与到达偏差证据，列出可推翻条件\n\n\n专家热点如何让其他进程看起来通信很慢？\n动画 · 35.04.2　将各进程路由量、计算结束和集合通信等待按步对齐\n\n\n重新划分并行组还是调整专家放置？\n对照 · 35.04.3　分别固定另一变量，比较新布局的计算、交换和迁移成本",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>35</span>  <span class='chapter-title'>性能案例分析</span>"
+    ]
+  },
+  {
+    "objectID": "ch35.html#缓存命中与分离部署反常",
+    "href": "ch35.html#缓存命中与分离部署反常",
+    "title": "35  性能案例分析",
+    "section": "35.5 缓存命中与分离部署反常",
+    "text": "35.5 缓存命中与分离部署反常\n\n命中率提升后为何首字仍然更慢？\n案例 · 35.05.1　拆开热点排队、远端恢复、重算和实际命中输入量\n\n\nPD 分离后等待转移到了哪里？\n图解 · 35.05.2　对齐首个输出、目标页准备、传输完成和第二次输出\n\n\n什么负载下应保留混部方案？\n推演 · 35.05.3　按相同卡数和服务目标比较输入输出分布变化的转折点",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>35</span>  <span class='chapter-title'>性能案例分析</span>"
+    ]
+  },
+  {
+    "objectID": "ch35.html#长稳退化与误判",
+    "href": "ch35.html#长稳退化与误判",
+    "title": "35  性能案例分析",
+    "section": "35.6 长稳退化与误判",
+    "text": "35.6 长稳退化与误判\n\n运行数小时后吞吐下滑应先排除哪些因素？\n案例 · 35.06.1　对齐负载变化、缓存水位、资源趋势和设备状态\n\n\n取消请求是否留下了未归还的资源？\n实测 · 35.06.2　分别跟踪在用页、可淘汰页、传输槽和断连后释放延迟\n\n\n两个 Agent 得出相反结论时如何裁决？\n对照 · 35.06.3　要求双方给出能区分解释的实验并独立复核同一证据\n跨章对照　21 互联与集合通信　到达偏差与链路性能",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>35</span>  <span class='chapter-title'>性能案例分析</span>"
+    ]
+  },
+  {
+    "objectID": "ch36.html",
+    "href": "ch36.html",
+    "title": "36  系统优化实战",
+    "section": "",
+    "text": "36.1 确定毕业项目的决策边界\n优化能否在同一负载和质量目标下持续降低成本？",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>36</span>  <span class='chapter-title'>系统优化实战</span>"
+    ]
+  },
+  {
+    "objectID": "ch36.html#确定毕业项目的决策边界",
+    "href": "ch36.html#确定毕业项目的决策边界",
+    "title": "36  系统优化实战",
+    "section": "",
+    "text": "什么才算这次优化成功？\n案例 · 36.01.1　由业务负责人确定目标人群、服务阈值、质量红线与成本口径\n\n\n哪些实验可以由 Agent 自主决定并执行？\n推演 · 36.01.2　区分隔离测试、生产变更和额外预算的授权范围\n\n\n如何把失败或无收益也写成可验收成果？\n案例 · 36.01.3　事前约定否定结果、证据不足与执行故障各需交付的材料",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>36</span>  <span class='chapter-title'>系统优化实战</span>"
+    ]
+  },
+  {
+    "objectID": "ch36.html#构建基线与预测",
+    "href": "ch36.html#构建基线与预测",
+    "title": "36  系统优化实战",
+    "section": "36.2 构建基线与预测",
+    "text": "36.2 构建基线与预测\n\nAgent 如何识别陌生模型和设备的约束？\n图解 · 36.02.1　把模型配置、设备拓扑和实际可用内存对应到候选部署\n\n\n怎样在压测前提出可检验的性能预测？\n推演 · 36.02.2　自动给出计算、存储和通信的假设区间及可能失效的条件\n\n\n首轮实测与预测不符时如何选择下一步？\n实测 · 36.02.3　定位偏差最大的阶段，记录修订假设前后的证据",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>36</span>  <span class='chapter-title'>系统优化实战</span>"
+    ]
+  },
+  {
+    "objectID": "ch36.html#执行自主调优",
+    "href": "ch36.html#执行自主调优",
+    "title": "36  系统优化实战",
+    "section": "36.3 执行自主调优",
+    "text": "36.3 执行自主调优\n\n如何选择最能区分瓶颈的下一次实验？\n伪代码 · 36.03.1　按预期信息增益与资源代价排序，记录放弃其他候选的理由\n\n\nAgent 如何在预算内完成搜索与复测？\n实测 · 36.03.2　保存每轮配置、观测、异常退出和停止依据，禁止遗漏负样本\n\n\n哪类结果应触发重新定义问题？\n案例 · 36.03.3　列出业务分布漂移、目标冲突和超越权限时的升级条件",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>36</span>  <span class='chapter-title'>系统优化实战</span>"
+    ]
+  },
+  {
+    "objectID": "ch36.html#独立复核与成本取舍",
+    "href": "ch36.html#独立复核与成本取舍",
+    "title": "36  系统优化实战",
+    "section": "36.4 独立复核与成本取舍",
+    "text": "36.4 独立复核与成本取舍\n\n独立审稿 Agent 怎样挑战最优配置？\n对照 · 36.04.1　在未参与搜索的负载上复测，并主动寻找质量或尾延迟反例\n\n\n怎样评价每百万有效输出的真实成本？\n推演 · 36.04.2　纳入所有阶段、空闲冗余和失败请求资源，固定输入分布\n\n\n多组配置互有优劣时谁来决定？\n案例 · 36.04.3　呈现延迟、正确率和成本的非支配方案，由责任人说明取舍",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>36</span>  <span class='chapter-title'>系统优化实战</span>"
+    ]
+  },
+  {
+    "objectID": "ch36.html#从试验组外推万卡",
+    "href": "ch36.html#从试验组外推万卡",
+    "title": "36  系统优化实战",
+    "section": "36.5 从试验组外推万卡",
+    "text": "36.5 从试验组外推万卡\n\n如何把单组实测扩展成分故障域的容量方案？\n推演 · 36.05.1　分开列出实测基线、拓扑假设、容量折损和预测区间\n\n\n共享网络或存储饱和会如何改变扩展曲线？\n推演 · 36.05.2　分别施加入口、跨域链路与启动流量约束，定位首个饱和点\n\n\n如何检验万卡规划承受一次故障与流量峰值叠加？\n案例 · 36.05.3　提交失效域、重分配路径、剩余达标容量与未验证风险",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>36</span>  <span class='chapter-title'>系统优化实战</span>"
+    ]
+  },
+  {
+    "objectID": "ch36.html#灰度验收与交付",
+    "href": "ch36.html#灰度验收与交付",
+    "title": "36  系统优化实战",
+    "section": "36.6 灰度验收与交付",
+    "text": "36.6 灰度验收与交付\n\n怎样在隔离环境演练灰度和回退？\n实测 · 36.06.1　注入可控退化，核验停止放量、旧版恢复和在途请求完成\n\n\n哪些证据足以支持正式发布决策？\n案例 · 36.06.2　分列验证范围、外推风险、剩余预算及责任人需决定的事项\n\n\n下一位工程师或 Agent 如何接手并复现？\n对照 · 36.06.3　用交付包独立重跑关键对照，核验版本、脱敏数据和结论边界\n跨章对照　28 Agent 与 RAG　每项任务相对于每次请求的成本",
+    "crumbs": [
+      "第 9 篇　性能工程与毕业设计",
+      "<span class='chapter-number'>36</span>  <span class='chapter-title'>系统优化实战</span>"
+    ]
+  },
+  {
+    "objectID": "references.html",
+    "href": "references.html",
+    "title": "参考资料",
+    "section": "",
+    "text": "Kwon, Woosuk et al. 2023. “Efficient\nMemory Management for Large Language Model Serving with\nPagedAttention.” Proceedings of the 29th Symposium on\nOperating Systems Principles. https://doi.org/10.1145/3600006.3613165.\n\n\nNVIDIA. n.d.-a. CUDA Programming Guide: Writing CUDA Kernels.\nhttps://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html.\n\n\nNVIDIA. n.d.-b. NCCL User Guide: Collective Operations. https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html.\n\n\nOpenAI. n.d. GPT-6.3 Astra Model. https://developers.openai.com/api/docs/models/gpt-6.3-astra.",
+    "crumbs": [
+      "参考资料"
+    ]
+  }
+]
